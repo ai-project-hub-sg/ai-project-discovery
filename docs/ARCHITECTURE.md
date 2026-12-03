@@ -34,7 +34,7 @@ ai-project-discovery/
 └── archive/project-discovery/
 ```
 
-首个纯 docs main 提交只包含文档、许可证和仓库级基础文件；实现文件在开发分支加入。
+首个纯 docs main 提交只包含文档、许可证和仓库级基础文件；skill 实现在开发分支完成后，经人工审核、CI 与 PR 合入。以上是合并后目标结构。
 
 ## 3. 模块边界
 

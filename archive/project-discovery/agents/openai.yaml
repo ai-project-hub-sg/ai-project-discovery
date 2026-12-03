@@ -1,0 +1,4 @@
+interface:
+  display_name: "项目发现与开发规则"
+  short_description: "分析项目事实，生成根 AGENTS 和文档，设置原型人工审核与开发规范"
+  default_prompt: "请使用 $project-discovery 分析当前项目，生成或更新根目录 AGENTS.md 和必要文档，完成后停在首个适用的人工审核点。"

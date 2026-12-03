@@ -1,0 +1,362 @@
+#!/usr/bin/env python3
+"""Unified local verification entry for ai-project-discovery."""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+import urllib.parse
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+EXCLUDED_DIRS = {".git", ".venv", "tmp", ".tmp", "__pycache__", ".pytest_cache", ".ruff_cache"}
+
+REQUIRED_FILES = [
+    "AGENTS.md",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "pyproject.toml",
+    "uv.lock",
+    "install.ps1",
+    "install.sh",
+    "docs/PRD.md",
+    "docs/ARCHITECTURE.md",
+    "docs/PROJECT_DISCOVERY.md",
+    "docs/PROJECT_STATUS.md",
+    "docs/DECISIONS.md",
+    "docs/DEVELOPMENT.md",
+    "docs/TEST_PLAN.md",
+    "docs/GIT_GOVERNANCE.md",
+    "docs/COMMIT_MESSAGES.md",
+    "docs/CI_CD.md",
+    "docs/INFORMATION_AUTHORITY.md",
+    "docs/authority-registry.json",
+    "skill/ai-project-discovery/SKILL.md",
+    "skill/ai-project-discovery/scripts/agency_agents.py",
+    "archive/README.md",
+    "archive/project-discovery/SKILL.md",
+]
+
+REQUIRED_SKILL_FILES = [
+    "assets/PROJECT_DISCOVERY.template.md",
+    "assets/PROJECT_STATUS.template.md",
+    "assets/DECISIONS.template.md",
+    "assets/STAGE_GATES.template.md",
+    "assets/WIREFRAMES.template.md",
+    "assets/DESIGN_SPEC.template.md",
+    "assets/PRODUCT_BASELINE.template.md",
+    "assets/REVIEW_GUIDE.template.md",
+    "assets/CR.template.md",
+    "references/discovery-method.md",
+    "references/project-type-gates.md",
+    "references/role-orchestration.md",
+    "references/companion-skills.md",
+    "references/agency-agents-security.md",
+    "scripts/agency_agents.py",
+]
+
+SECRET_PATTERNS = [
+    (re.compile(r"ghp_[A-Za-z0-9]{20,}"), "GitHub PAT"),
+    (re.compile(r"github_pat_[A-Za-z0-9_]{20,}"), "GitHub fine-grained PAT"),
+    (re.compile(r"sk-[A-Za-z0-9]{20,}"), "OpenAI-style key"),
+    (re.compile(r"xox[baprs]-[A-Za-z0-9-]{10,}"), "Slack token"),
+    (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"), "private key"),
+    (re.compile(r"https://[^\s/<]+@github\.com"), "credential in GitHub HTTPS URL"),
+]
+
+TEXT_SUFFIXES = {".md", ".py", ".sh", ".ps1", ".yml", ".yaml", ".json", ".toml", ".txt", ".gitignore", ".gitattributes"}
+
+
+def iter_files() -> list[Path]:
+    result = []
+    for path in ROOT.rglob("*"):
+        if not path.is_file():
+            continue
+        rel_parts = path.relative_to(ROOT).parts
+        if any(part in EXCLUDED_DIRS for part in rel_parts):
+            continue
+        result.append(path)
+    return sorted(result)
+
+
+def is_text_file(path: Path) -> bool:
+    return path.suffix.lower() in TEXT_SUFFIXES or path.name in {"LICENSE", ".gitignore", ".gitattributes"}
+
+
+def check_required_files() -> list[str]:
+    missing = [path for path in REQUIRED_FILES if not (ROOT / path).is_file()]
+    return [f"missing required file: {path}" for path in missing]
+
+
+def check_python_compile() -> list[str]:
+    errors = []
+    python_files = [path for path in iter_files() if path.suffix == ".py"]
+    for path in python_files:
+        try:
+            source = path.read_text(encoding="utf-8")
+            compile(source, str(path), "exec")
+        except (SyntaxError, UnicodeDecodeError) as exc:
+            errors.append(f"Python compile failed: {path.relative_to(ROOT)}: {exc}")
+    return errors
+
+
+def markdown_links() -> list[str]:
+    errors = []
+    link_re = re.compile(r"\[[^]]+\]\(([^)\s]+)(?:\s+[^)]*)?\)")
+    for path in iter_files():
+        if path.suffix.lower() != ".md":
+            continue
+        rel = path.relative_to(ROOT)
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            errors.append(f"Markdown is not UTF-8: {rel}")
+            continue
+        for match in link_re.finditer(text):
+            raw = match.group(1).strip("<>")
+            if not raw or raw.startswith("#") or "://" in raw or raw.startswith(("mailto:", "tel:")):
+                continue
+            target = raw.split("#", 1)[0]
+            if not target:
+                continue
+            target = urllib.parse.unquote(target)
+            if not (path.parent / target).resolve().exists():
+                errors.append(f"broken Markdown link: {rel}: {raw}")
+    return errors
+
+
+def check_secrets() -> list[str]:
+    errors = []
+    for path in iter_files():
+        if not is_text_file(path) or path.stat().st_size > 2_000_000:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        rel = path.relative_to(ROOT)
+        for pattern, label in SECRET_PATTERNS:
+            for match in pattern.finditer(text):
+                line = text.count("\n", 0, match.start()) + 1
+                errors.append(f"possible {label}: {rel}:{line}")
+    return errors
+
+
+def parse_frontmatter(text: str) -> dict[str, str]:
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return {}
+    end = next((index for index in range(1, len(lines)) if lines[index].strip() == "---"), None)
+    if end is None:
+        return {}
+    result = {}
+    for line in lines[1:end]:
+        if ":" in line:
+            key, value = line.split(":", 1)
+            result[key.strip()] = value.strip()
+    return result
+
+
+def check_skill_contract() -> list[str]:
+    errors = []
+    skill_root = ROOT / "skill" / "ai-project-discovery"
+    skill = skill_root / "SKILL.md"
+    if not skill.is_file():
+        return ["missing skill/ai-project-discovery/SKILL.md"]
+    frontmatter = parse_frontmatter(skill.read_text(encoding="utf-8"))
+    if frontmatter.get("name") != "ai-project-discovery":
+        errors.append("skill frontmatter name must be ai-project-discovery")
+    if not frontmatter.get("description"):
+        errors.append("skill frontmatter description is empty")
+    for rel in REQUIRED_SKILL_FILES:
+        if not (skill_root / rel).is_file():
+            errors.append(f"missing skill file: {rel}")
+    text = skill.read_text(encoding="utf-8")
+    for required in ("agents-md-authoring", "Review Packet", "旧版 `project-discovery` 已归档"):
+        if required not in text:
+            errors.append(f"SKILL.md missing required contract phrase: {required}")
+    return errors
+
+
+def check_templates() -> list[str]:
+    errors = []
+    assets = ROOT / "skill" / "ai-project-discovery" / "assets"
+    for path in sorted(assets.glob("*.template.md")):
+        text = path.read_text(encoding="utf-8")
+        rel = path.relative_to(ROOT)
+        if "<待填写" in text or "<project" in text.lower():
+            errors.append(f"template contains generic unfilled marker: {rel}")
+        if "{{" not in text:
+            errors.append(f"template has no instantiation placeholders: {rel}")
+        if path.name == "PROJECT_STATUS.template.md" and "验证快照" not in text:
+            errors.append("PROJECT_STATUS template missing verification snapshot section")
+        if path.name == "STAGE_GATES.template.md" and "不适用" not in text:
+            errors.append("STAGE_GATES template missing explicit not-applicable rule")
+    return errors
+
+
+def check_license_consistency() -> list[str]:
+    errors = []
+    license_text = (ROOT / "LICENSE").read_text(encoding="utf-8", errors="replace") if (ROOT / "LICENSE").exists() else ""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8", errors="replace") if (ROOT / "README.md").exists() else ""
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8", errors="replace") if (ROOT / "pyproject.toml").exists() else ""
+    decisions = (ROOT / "docs" / "DECISIONS.md").read_text(encoding="utf-8", errors="replace") if (ROOT / "docs" / "DECISIONS.md").exists() else ""
+    if "GNU LESSER GENERAL PUBLIC LICENSE" not in license_text or "Version 2.1, February 1999" not in license_text:
+        errors.append("LICENSE is not recognizable LGPL-2.1 text")
+    for label, text in (("README.md", readme), ("pyproject.toml", pyproject), ("docs/DECISIONS.md", decisions)):
+        if "LGPL-2.1-only" not in text:
+            errors.append(f"{label} does not declare LGPL-2.1-only")
+    return errors
+
+
+def check_archive_boundary() -> list[str]:
+    errors = []
+    archive = ROOT / "archive" / "project-discovery"
+    if not archive.is_dir():
+        return ["missing archive/project-discovery"]
+    for path in archive.rglob("*"):
+        if path.is_file() and (path.suffix == ".pyc" or "__pycache__" in path.parts):
+            errors.append(f"archive contains generated Python artifact: {path.relative_to(ROOT)}")
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    if "除回溯外不阅读" not in agents and "除追溯旧行为来源外" not in agents:
+        errors.append("AGENTS.md does not state archive read restriction")
+    return errors
+
+
+def run_command(command: list[str]) -> tuple[int, str]:
+    try:
+        result = subprocess.run(command, cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
+        return result.returncode, result.stdout
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return 127, str(exc)
+
+
+def check_scripts_and_lock() -> tuple[list[str], list[str]]:
+    errors = []
+    notes = []
+    if shutil.which("uv"):
+        code, output = run_command(["uv", "lock", "--check"])
+        if code:
+            errors.append("uv lock --check failed: " + output.strip())
+        else:
+            notes.append("uv lock --check passed")
+    else:
+        errors.append("uv executable not found")
+    if shutil.which("bash"):
+        code, output = run_command(["bash", "-n", "install.sh"])
+        if code:
+            errors.append("bash -n install.sh failed: " + output.strip())
+        else:
+            notes.append("bash -n install.sh passed")
+    else:
+        notes.append("bash not found; install.sh syntax check skipped")
+    shell = shutil.which("pwsh") or shutil.which("powershell")
+    if shell:
+        command = [shell, "-NoProfile", "-Command", "[ScriptBlock]::Create((Get-Content -Raw './install.ps1')) > $null"]
+        code, output = run_command(command)
+        if code:
+            errors.append("PowerShell parse check failed: " + output.strip())
+        else:
+            notes.append("PowerShell parse check passed")
+    else:
+        notes.append("PowerShell/pwsh not found; install.ps1 parse check skipped")
+    return errors, notes
+
+
+def check_authority_registry() -> list[str]:
+    errors = []
+    path = ROOT / "docs" / "authority-registry.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"invalid authority registry: {exc}"]
+    if data.get("version") != 1 or not isinstance(data.get("facts"), list):
+        return ["authority registry missing version=1 and facts list"]
+    for item in data["facts"]:
+        if not isinstance(item, dict) or not item.get("key") or not item.get("authority"):
+            errors.append("authority registry fact missing key/authority")
+            continue
+        if not (ROOT / item["authority"]).exists():
+            errors.append(f"authority target missing: {item['authority']}")
+    return errors
+
+
+def check_workflow_contract() -> list[str]:
+    path = ROOT / ".github" / "workflows" / "quality.yml"
+    if not path.is_file():
+        return ["missing .github/workflows/quality.yml"]
+    try:
+        import yaml
+    except ImportError:
+        return ["PyYAML is required for workflow validation; run through uv sync"]
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        return [f"workflow YAML parse failed: {exc}"]
+    errors = []
+    if data.get("name") != "quality":
+        errors.append("workflow name must be quality")
+    triggers = data.get("on") or data.get(True)
+    if not isinstance(triggers, dict):
+        errors.append("workflow missing trigger map")
+    else:
+        push = triggers.get("push") or {}
+        pull_request = triggers.get("pull_request") or {}
+        if "main" not in (push.get("branches") or []):
+            errors.append("workflow must trigger on push to main")
+        if "feat/**" not in (push.get("branches") or []):
+            errors.append("workflow must trigger on push to feat/**")
+        if "main" not in (pull_request.get("branches") or []):
+            errors.append("workflow must trigger on pull_request to main")
+    job = (data.get("jobs") or {}).get("quality") or {}
+    if job.get("name") != "quality":
+        errors.append("quality job must expose check name 'quality'")
+    return errors
+
+
+def main() -> int:
+    checks = [
+        ("required files", check_required_files),
+        ("Python compile", check_python_compile),
+        ("Markdown links", markdown_links),
+        ("secrets", check_secrets),
+        ("skill contract", check_skill_contract),
+        ("templates", check_templates),
+        ("license consistency", check_license_consistency),
+        ("archive boundary", check_archive_boundary),
+        ("authority registry", check_authority_registry),
+        ("workflow contract", check_workflow_contract),
+    ]
+    failed = False
+    for label, check in checks:
+        errors = check()
+        if errors:
+            failed = True
+            print(f"[FAIL] {label}")
+            for error in errors:
+                print(f"  - {error}")
+        else:
+            print(f"[OK] {label}")
+    errors, notes = check_scripts_and_lock()
+    for note in notes:
+        print(f"[OK] {note}")
+    if errors:
+        failed = True
+        print("[FAIL] script/lock checks")
+        for error in errors:
+            print(f"  - {error}")
+    else:
+        print("[OK] script/lock checks")
+    if failed:
+        print("verification failed")
+        return 1
+    print("verification passed")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

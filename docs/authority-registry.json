@@ -51,6 +51,16 @@
       "key": "license-text",
       "authority": "LICENSE",
       "description": "LGPL-2.1-only 许可证全文"
+    },
+    {
+      "key": "skill-behavior",
+      "authority": "skill/ai-project-discovery/SKILL.md",
+      "description": "ai-project-discovery skill 行为和触发边界"
+    },
+    {
+      "key": "legacy-archive",
+      "authority": "archive/README.md",
+      "description": "旧版 project-discovery 冻结归档边界"
     }
   ]
 }
