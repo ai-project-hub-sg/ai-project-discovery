@@ -23,8 +23,9 @@ uv run python <script>
 | 用途 | 工作目录与命令 | 说明 |
 |---|---|---|
 | 创建/同步环境 | 仓库根：`uv sync` | 使用 `pyproject.toml`/`uv.lock` |
-| 统一验证 | 仓库根：`uv run python tools/verify.py` | Python 编译、链接、模板、秘密、契约、workflow、安装脚本语法和 lock 检查 |
+| 统一验证 | 仓库根：`uv run python tools/verify.py` | Python 编译、链接、模板、秘密、契约、workflow、版本、安装脚本语法和 lock 检查 |
 | 单元/契约测试 | 仓库根：`uv run python -m unittest discover -s tests -v` | 使用临时目录，不触碰真实技能库 |
+| 版本检查 | 仓库根：`uv run python tools/check_version.py --pyproject pyproject.toml` | 校验 SemVer、`VERSION` 与 pyproject 镜像版本一致 |
 | commit message 检查 | 仓库根：`uv run python tools/check_commit_messages.py --git-range HEAD --repo .` | 按 [COMMIT_MESSAGES](COMMIT_MESSAGES.md) 验证 |
 | PowerShell 语法 | 仓库根：`powershell -NoProfile -Command "$null = [ScriptBlock]::Create((Get-Content -Raw ./install.ps1))"` | 只检查解析，不执行安装 |
 | Bash 语法 | 仓库根：`bash -n install.sh` | 只检查解析，不执行安装 |

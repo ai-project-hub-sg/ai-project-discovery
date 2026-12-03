@@ -48,6 +48,16 @@
       "description": "CI 政策、触发边界和 checkout 例外"
     },
     {
+      "key": "versioning-policy",
+      "authority": "docs/VERSIONING.md",
+      "description": "版本号、tag、release 流程和授权边界"
+    },
+    {
+      "key": "current-target-version",
+      "authority": "VERSION",
+      "description": "当前开发目标版本；pyproject.toml 只能镜像"
+    },
+    {
       "key": "license-text",
       "authority": "LICENSE",
       "description": "LGPL-2.1-only 许可证全文"

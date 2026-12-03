@@ -23,6 +23,7 @@
 - 开发环境（uv）：[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
 - 测试计划：[docs/TEST_PLAN.md](docs/TEST_PLAN.md)
 - Git 治理：[docs/GIT_GOVERNANCE.md](docs/GIT_GOVERNANCE.md)
+- 版本与发布控制：[docs/VERSIONING.md](docs/VERSIONING.md)、[CHANGELOG.md](CHANGELOG.md)
 
 ## 安装与开发
 

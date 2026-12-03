@@ -7,11 +7,11 @@
 | 字段 | 值 |
 |---|---|
 | 快照时间 | 2026-12-03 |
-| 阶段 | Phase 5：合并、安装与验收完成；后置状态整理中 |
-| 状态 | PR #1 已合入 `main`；main quality CI 通过；skill 已链接安装到四个本地技能库；Devin 侧真实加载/调用验证通过；版本与发布管理尚未建立 |
-| 当前分支/远端 | `main` 已合并到 `63450931ca653730a24d5ab84dc2779375dfa745`；`docs/post-merge-status` 是本次状态文档更新分支 |
-| 允许修改范围 | 仅状态、决策和 Git 治理事实文档；不改变 skill 行为、CI workflow、安装脚本或许可证 |
-| 下一门 | 用户审核状态更新 PR；另行决定是否建立版本/发布管理政策 |
+| 阶段 | Phase 6：版本治理与新项目防遗漏机制提案 |
+| 状态 | PR #1 已合入 `main`；main quality CI 通过；skill 已链接安装到四个本地技能库；Devin 侧真实加载/调用验证通过；版本治理和治理覆盖矩阵提案已在本地分支实现，等待用户审核 |
+| 当前分支/远端 | `main` 已合并到 `63450931ca653730a24d5ab84dc2779375dfa745`；`feat/versioning-governance` 是本地状态/版本治理更新分支，尚未推送 |
+| 允许修改范围 | 状态、决策、CR、版本治理、CI tag 检查、companion contract、发现模板和相关测试；不改变许可证、归档边界或真实技能库安装状态 |
+| 下一门 | 用户审核 CR-0001/D-0011 与状态更新分支；批准后才可 push/PR/合并 |
 
 ## 用户已批准/补充的实施输入
 
@@ -24,6 +24,7 @@
 - main required approving review count 保持 `0`，原因是当前项目没有其他贡献者。
 - “提交/安装到技能仓库”包括 GitHub 仓库交付和本地技能库链接安装；PR 合并后需要真实安装和真实 agent 试用。
 - 用户审核 PR #1 后明确批准：“批准，执行吧”。
+- 用户指出 ai- 系列已有版本管理约束，并要求不仅补齐本仓库，还要避免新项目重复遇到同样问题。
 
 ## 远端配置事实
 
@@ -39,8 +40,8 @@
 | 时间 | 命令/检查 | 结果 | 限制 |
 |---|---|---|---|
 | 2026-12-03 | `uv sync` | 通过；CPython 3.11.18，安装 `pyyaml==6.0.2` | 本地 uv 环境，不影响全局 Python |
-| 2026-12-03 | `uv run python tools/verify.py` | 通过 | 覆盖必需文件、Python 编译、Markdown 链接、secrets、skill contract、模板、许可证、归档、authority registry、workflow、uv lock、bash/PowerShell 语法 |
-| 2026-12-03 | `uv run python -m unittest discover -s tests -v` | 通过：37 tests | 覆盖 agency 工具、commit message、安装 smoke、skill contract、模板 |
+| 2026-12-03 | `uv run python tools/verify.py` | 通过 | 覆盖必需文件、Python 编译、Markdown 链接、secrets、skill contract、模板、许可证、归档、authority registry、workflow、uv lock、版本、bash/PowerShell 语法 |
+| 2026-12-03 | `uv run python -m unittest discover -s tests -v` | 通过：45 tests | 覆盖 agency 工具、commit message、安装 smoke、skill contract、模板、治理覆盖模板、版本/tag/pyproject 一致性 |
 | 2026-12-03 | PR #1 quality run `47026649056` | 通过 | 适用于 PR head `2f4f7db966a8a437d233dee826f8bbca9a4a663e` |
 | 2026-12-03 | main quality run `47026897693` | 通过 | 适用于 merge commit `63450931ca653730a24d5ab84dc2779375dfa745` |
 | 2026-12-03 | `install.ps1` 真实安装 | 通过；四个目标均创建 junction | 目标为 `.agents`、Devin、Codex、Claude 技能库；未复制 skill 文件 |
@@ -51,14 +52,15 @@
 
 ## 版本管理现状
 
-当前只有 `pyproject.toml` 中的开发版字段 `0.1.0-dev`。**尚无完整版本管理政策**：没有 semver 规则、CHANGELOG、release workflow、tag 政策或发布门禁。`docs/CI_CD.md` 已明确“暂无自动发布、release、tag、部署或分发流水线”。是否建立版本管理是新的待决策事项。
+`main` 当前只有 `pyproject.toml` 中的开发版字段 `0.1.0-dev`，没有完整版本管理。本地 `feat/versioning-governance` 分支已按 CR-0001/D-0011 提案补齐：根 `VERSION` 为当前开发目标版本权威，`pyproject.toml` version 镜像它，`docs/VERSIONING.md` 定义 SemVer/tag/release 授权边界，`CHANGELOG.md` 记录变更，`tools/check_version.py` 和 CI/verify 做机器检查。该提案尚未推送、未 PR、未合并，不能视为 main 已建立版本管理。
 
 ## 未决事项
 
-1. 版本/发布管理政策尚未决策：包括 semver、CHANGELOG、tag、release、何时 bump、谁授权发布。
+1. CR-0001/D-0011 尚未经用户审核；版本治理和治理覆盖矩阵仍未合入 main。
 2. 远端 `feat/skill-foundation` 分支尚未删除；分支删除需要用户当次明确授权。
 3. Codex、Claude、`.agents` runtime 未实际启动验证；目前只验证安装结构、链接和文件内容。
 4. 旧 `project-discovery` 用户级原目录按要求保留；是否在未来禁用/改名/移除需要另行决策。
+5. 真实安装采用 junction 指向本仓库工作区；开发分支上的未合并 skill 改动会实时反映到已安装技能。是否需要稳定 main worktree/副本安装策略，需另行决策。
 
 ## 不适用项
 

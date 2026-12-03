@@ -70,6 +70,7 @@ description: 根据 README、Git、代码和用户目标发现项目事实，判
 | `docs/PROJECT_STATUS.md` | [PROJECT_STATUS.template](assets/PROJECT_STATUS.template.md) | 阶段、验证快照、批准状态、未决事项 |
 | `docs/DECISIONS.md` | [DECISIONS.template](assets/DECISIONS.template.md) | 决策、批准证据、替代方案 |
 | `docs/STAGE_GATES.md` | [STAGE_GATES.template](assets/STAGE_GATES.template.md) | 项目类型对应审核门、裁剪理由、进入条件 |
+| `docs/GOVERNANCE_COVERAGE.md` | [GOVERNANCE_COVERAGE.template](assets/GOVERNANCE_COVERAGE.template.md) | companion 治理覆盖状态、缺口、裁剪理由（首次建项/工作流改版） |
 | `docs/WIREFRAMES.md` | [WIREFRAMES.template](assets/WIREFRAMES.template.md) | 产品 UI 低保真页面/跳转/状态索引（条件适用） |
 | `docs/DESIGN_SPEC.md` | [DESIGN_SPEC.template](assets/DESIGN_SPEC.template.md) | 产品 UI 高保真视觉规格（条件适用） |
 | `docs/PRODUCT_BASELINE.md` | [PRODUCT_BASELINE.template](assets/PRODUCT_BASELINE.template.md) | 可点击 Demo 与产品基线（条件适用） |
@@ -78,13 +79,21 @@ description: 根据 README、Git、代码和用户目标发现项目事实，判
 
 这些模板只覆盖发现/编排层。根 `AGENTS.md`、Git 治理、commit 规范、信息权威 registry 和机器检查模板由 `agents-md-authoring` 提供或审计；不要从本 skill 复制第二套。
 
-### 5. 阶段推进与人工审核
+### 5. 治理覆盖核对（首次建项/工作流改版强制）
+
+治理生成完成前，必须按 [companion-skills](references/companion-skills.md) 的覆盖矩阵逐项核对，不能只写“已遵循 `agents-md-authoring`”。每项至少标记为 `covered`、`not applicable`、`missing` 或 `companion unavailable`，并给出证据路径或裁剪理由。
+
+核对项至少包括：Git 身份/署名/远端传输、commit 规范、分支/PR/CI、信息权威、secrets、许可证/分发、版本/tag/release/changelog、安装或部署边界。对公开、分发、安装、库/CLI/skill 或预期长期维护的项目，版本治理默认不得省略；确要裁剪时必须写明理由、何时重新启用，并由用户批准。
+
+如果 companion 缺失、版本未知或覆盖矩阵存在 `missing`，不得把治理生成声称为完成；必须在 Review Packet 中列出缺口并停在人工门。
+
+### 6. 阶段推进与人工审核
 
 每个阶段结束都停在人工门，输出一页以内 Review Packet。产品 UI 项目默认保留：需求/架构 → 粗图 → 高保真 → 可点击 Demo → 后端/联调 → 测试/发布检查。非 UI 项目使用 [project-type-gates](references/project-type-gates.md) 中的替代验收门。
 
 不要用 Markdown 描述代替图稿，也不要用静态图冒充可操作 Demo。已批准项目的局部修复不重做原型；只有影响基线的变化才重开相应审核门。
 
-### 6. 角色/委派（可选）
+### 7. 角色/委派（可选）
 
 角色只是一种可选执行资源，不是流程正确性的前提。按 [role-orchestration](references/role-orchestration.md) 先定义职责，再映射到当前宿主真实可用能力：
 

@@ -41,6 +41,7 @@ class SkillContractTests(unittest.TestCase):
             "assets/PROJECT_STATUS.template.md",
             "assets/DECISIONS.template.md",
             "assets/STAGE_GATES.template.md",
+            "assets/GOVERNANCE_COVERAGE.template.md",
             "assets/WIREFRAMES.template.md",
             "assets/DESIGN_SPEC.template.md",
             "assets/PRODUCT_BASELINE.template.md",
@@ -64,6 +65,15 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("不得用过时 fallback 静默生成治理文件", text)
         self.assertIn("旧版 `project-discovery` 已归档", text)
         self.assertIn("角色只是一种可选执行资源", text)
+        self.assertIn("治理覆盖核对", text)
+        self.assertIn("版本/tag/release/changelog", text)
+
+    def test_companion_contract_requires_versioning_coverage(self) -> None:
+        text = (SKILL_ROOT / "references" / "companion-skills.md").read_text(encoding="utf-8")
+        self.assertIn("治理覆盖矩阵", text)
+        self.assertIn("版本/tag/release/CHANGELOG", text)
+        self.assertIn("不能因为项目“还小”就静默省略", text)
+        self.assertIn("companion unavailable", text)
 
     def test_unverified_codex_metadata_is_not_carried_forward(self) -> None:
         self.assertFalse((SKILL_ROOT / "agents" / "openai.yaml").exists())

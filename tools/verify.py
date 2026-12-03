@@ -19,6 +19,8 @@ REQUIRED_FILES = [
     "README.md",
     "LICENSE",
     "SECURITY.md",
+    "VERSION",
+    "CHANGELOG.md",
     "pyproject.toml",
     "uv.lock",
     "install.ps1",
@@ -33,6 +35,7 @@ REQUIRED_FILES = [
     "docs/GIT_GOVERNANCE.md",
     "docs/COMMIT_MESSAGES.md",
     "docs/CI_CD.md",
+    "docs/VERSIONING.md",
     "docs/INFORMATION_AUTHORITY.md",
     "docs/authority-registry.json",
     "skill/ai-project-discovery/SKILL.md",
@@ -46,6 +49,7 @@ REQUIRED_SKILL_FILES = [
     "assets/PROJECT_STATUS.template.md",
     "assets/DECISIONS.template.md",
     "assets/STAGE_GATES.template.md",
+    "assets/GOVERNANCE_COVERAGE.template.md",
     "assets/WIREFRAMES.template.md",
     "assets/DESIGN_SPEC.template.md",
     "assets/PRODUCT_BASELINE.template.md",
@@ -84,7 +88,7 @@ def iter_files() -> list[Path]:
 
 
 def is_text_file(path: Path) -> bool:
-    return path.suffix.lower() in TEXT_SUFFIXES or path.name in {"LICENSE", ".gitignore", ".gitattributes"}
+    return path.suffix.lower() in TEXT_SUFFIXES or path.name in {"LICENSE", "VERSION", ".gitignore", ".gitattributes"}
 
 
 def check_required_files() -> list[str]:
@@ -229,7 +233,7 @@ def check_archive_boundary() -> list[str]:
 
 def run_command(command: list[str]) -> tuple[int, str]:
     try:
-        result = subprocess.run(command, cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
+        result = subprocess.run(command, cwd=ROOT, text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
         return result.returncode, result.stdout
     except (OSError, subprocess.TimeoutExpired) as exc:
         return 127, str(exc)
@@ -246,6 +250,11 @@ def check_scripts_and_lock() -> tuple[list[str], list[str]]:
             notes.append("uv lock --check passed")
     else:
         errors.append("uv executable not found")
+    code, output = run_command([sys.executable, "tools/check_version.py", "--pyproject", "pyproject.toml"])
+    if code:
+        errors.append("version check failed: " + output.strip())
+    else:
+        notes.append("version check passed")
     if shutil.which("bash"):
         code, output = run_command(["bash", "-n", "install.sh"])
         if code:
@@ -310,6 +319,8 @@ def check_workflow_contract() -> list[str]:
             errors.append("workflow must trigger on push to main")
         if "feat/**" not in (push.get("branches") or []):
             errors.append("workflow must trigger on push to feat/**")
+        if "v*" not in (push.get("tags") or []):
+            errors.append("workflow must trigger on push to v* tags")
         if "main" not in (pull_request.get("branches") or []):
             errors.append("workflow must trigger on pull_request to main")
     job = (data.get("jobs") or {}).get("quality") or {}

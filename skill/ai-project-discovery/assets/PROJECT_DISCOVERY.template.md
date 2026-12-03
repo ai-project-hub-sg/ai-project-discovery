@@ -15,6 +15,7 @@
 | Git 状态/历史 | `{{GIT_EVIDENCE}}` | `{{GIT_FACTS}}` | 高/中/低/不适用 |
 | 代码/配置 | `{{CODE_EVIDENCE_PATHS}}` | `{{CODE_FACTS}}` | 高/中/低 |
 | 测试/CI | `{{TEST_CI_EVIDENCE}}` | `{{TEST_CI_FACTS}}` | 高/中/低/不适用 |
+| 分发/版本 | `{{DISTRIBUTION_VERSION_EVIDENCE}}` | `{{DISTRIBUTION_VERSION_FACTS}}` | 高/中/低/不适用 |
 
 ## 2. 事实 / 推断 / 建议 / 待确认
 
@@ -44,6 +45,7 @@
 | 构建/启动 | `{{BUILD_RUN}}` | `{{BUILD_EVIDENCE}}` | 高/中/低 | `{{BUILD_DECISION}}` |
 | 持久化 | `{{PERSISTENCE_DECISION}}` | `{{PERSISTENCE_EVIDENCE}}` | 高/中/低/不适用 | `{{PERSISTENCE_FOLLOWUP}}` |
 | 前端复杂度 | `{{FRONTEND_COMPLEXITY}}` | `{{FRONTEND_BASIS}}` | 高/中/低/不适用 | `{{FRONTEND_IMPACT}}` |
+| 分发/版本/发布 | `{{DISTRIBUTION_VERSION_DECISION}}` | `{{DISTRIBUTION_VERSION_EVIDENCE_DETAIL}}` | 高/中/低/不适用 | `{{VERSIONING_FOLLOWUP}}` |
 
 ## 4. 项目类型与审核门
 

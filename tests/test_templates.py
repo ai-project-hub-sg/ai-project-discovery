@@ -18,6 +18,7 @@ class TemplateTests(unittest.TestCase):
             "PROJECT_STATUS.template.md",
             "DECISIONS.template.md",
             "STAGE_GATES.template.md",
+            "GOVERNANCE_COVERAGE.template.md",
             "WIREFRAMES.template.md",
             "DESIGN_SPEC.template.md",
             "PRODUCT_BASELINE.template.md",
@@ -38,7 +39,7 @@ class TemplateTests(unittest.TestCase):
 
     def test_discovery_template_requires_evidence_and_confidence(self) -> None:
         text = (ASSETS / "PROJECT_DISCOVERY.template.md").read_text(encoding="utf-8")
-        for phrase in ("事实 / 推断 / 建议 / 待确认", "置信度", "项目类型与审核门", "持久化", "前端复杂度"):
+        for phrase in ("事实 / 推断 / 建议 / 待确认", "置信度", "项目类型与审核门", "持久化", "前端复杂度", "分发/版本/发布"):
             self.assertIn(phrase, text)
 
     def test_status_and_decisions_separate_approval_evidence(self) -> None:
@@ -54,6 +55,11 @@ class TemplateTests(unittest.TestCase):
         self.assertIn("任何“不适用”都必须写明理由", text)
         self.assertIn("何时重新启用", text)
         self.assertIn("Review Packet", text)
+
+    def test_governance_coverage_template_requires_versioning_decision(self) -> None:
+        text = (ASSETS / "GOVERNANCE_COVERAGE.template.md").read_text(encoding="utf-8")
+        for phrase in ("covered", "not applicable", "missing", "companion unavailable", "版本/tag/release/CHANGELOG", "默认不得省略"):
+            self.assertIn(phrase, text)
 
     def test_ui_templates_require_real_artifacts(self) -> None:
         wireframes = (ASSETS / "WIREFRAMES.template.md").read_text(encoding="utf-8")

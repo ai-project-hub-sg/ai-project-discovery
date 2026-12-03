@@ -6,12 +6,13 @@
 |---|---|---|
 | 优化方案 | [PROJECT_PLAN](../PROJECT_PLAN.md) | 用户已审核；以用户补充意见为准实施 |
 | 原技能 | `C:\Users\tiank\.codex\skills\project-discovery` | 普通目录，非 Git 仓库；只归档，不作为权威实现 |
-| companion skill | `E:\github\agents-md-authoring` / `skill/agents-md-authoring` | 治理层权威来源，包括 AGENTS 结构、Git/commit/身份/远端传输和机器化检查原则 |
+| companion skill | `E:\github\agents-md-authoring` / `skill/agents-md-authoring` | 治理层权威来源，包括 AGENTS 结构、Git/commit/身份/远端传输、版本/tag/release 治理和机器化检查原则 |
 | 用户补充 1 | 本轮对话 | 名称与边界同意 |
 | 用户补充 2 | 本轮对话 | `agency-agents` 保留为可选补强，可选择拉取 prompt |
 | 用户补充 3 | 本轮对话 | 许可证是 LGPL-2.1-only，固定 2.1，不自动授权未来版本 |
 | 用户补充 4 | 本轮对话 | 开发时用 uv 管理虚拟环境 |
 | 用户补充 5 | 本轮对话 | push 用 SSH；PR/main 保护设置用 HTTPS API；Windows Credential Manager `github-ai` 可作 token 来源 |
+| 用户补充 6 | 本轮对话 | 用户指出 ai- 系列已有版本管理约束，并要求不仅补齐本仓库，还要避免新项目重复遗漏 |
 
 ## 2. 事实 / 推断 / 建议 / 待确认
 
@@ -25,6 +26,7 @@
 6. 原 `agency_agents.py` 默认 floating upstream，未固定上游 commit，存在复现与供应链风险。
 7. 目标远端 `ai-project-hub-sg/ai-project-discovery` 已存在且为空；SSH alias `github-ai` 可认证到 GitHub 账号/组织 `ai-project-hub-sg`。
 8. 本机存在 uv 0.13.6 和 Python 3.14.7；项目开发命令仍应通过 uv 环境执行。
+9. `agents-md-authoring` 已包含 `VERSIONING.template.md` 与 `check_version.py`；初版 `ai-project-discovery` 仍遗漏版本治理，证明仅写“遵循 companion”不足以防止治理覆盖缺失。
 
 ### 推断（中置信度）
 
@@ -38,6 +40,7 @@
 2. 角色委派以职责为中心；`agency-agents` 工具保留但加 pinned commit / local source / explicit floating flag。
 3. 对 skill/agent 工具，用 fixture 项目、安装 smoke test、真实 agent 试用替代 UI 三阶段审核门。
 4. 建立 `tools/verify.py` 统一本地验证入口，CI 使用同一入口或分解步骤。
+5. 首次建项/工作流改版必须输出治理覆盖矩阵；对公开、分发、安装、库/CLI/skill 或长期维护项目，版本/tag/release/CHANGELOG 默认不得裁剪。
 
 ### 待确认
 
@@ -66,3 +69,4 @@ UI 粗图/高保真/可点击 Demo、数据库迁移和后端联调均不适用�
 | 跨 agent 运行时角色能力不一致 | 角色编排不可用或误报 | 以职责为中心；磁盘检查不等同运行时可调用 |
 | 许可证元数据不一致 | 开源分发合规风险 | LICENSE、README、DECISIONS 和未来 package metadata 保持一致 |
 | 纯文档 main 与后续实现失步 | 主分支文档过期 | 分支开发同步更新 PROJECT_STATUS/ARCHITECTURE/DEVELOPMENT |
+| 治理交接过于笼统 | 新项目重复遗漏版本、CI、secrets 等治理项 | companion contract 增加覆盖矩阵；missing/not applicable 必须显式进入 Review Packet |

@@ -13,6 +13,7 @@
 | 契约 | skill frontmatter、必备文件、references/assets 存在、链接目标存在 | `tests/test_skill_contract.py` |
 | 模板 | 模板可实例化、必要占位符替换、生成骨架不污染 AGENTS | `tests/test_templates.py` |
 | 安全 | secrets 扫描、禁止 token 写 remote URL、归档不误标为权威 | `tools/verify.py` |
+| 版本 | SemVer、`VERSION` 与 pyproject 镜像一致、release tag 一致且禁止 dev tag | `tests/test_check_version.py`、`tools/check_version.py` |
 | 安装 smoke | 临时 target root 中创建链接、幂等、无 force 不覆盖旧副本 | 测试或 verify 子命令 |
 | CI | GitHub Actions quality workflow | 远端实际运行结果以 Actions 为准 |
 
@@ -28,6 +29,7 @@
 - `AGENTS.md` 不包含阶段、验证结果、批准状态。
 - `docs/PROJECT_STATUS.md` 和 `docs/DECISIONS.md` 存在或有明确裁剪理由。
 - 治理生成遵循 `agents-md-authoring`；companion 缺失时不静默 fallback。
+- 治理覆盖矩阵逐项有状态；公开/分发/安装/长期维护项目不得静默省略版本/tag/release/CHANGELOG 治理。
 
 ## 4. 发布前冒烟
 

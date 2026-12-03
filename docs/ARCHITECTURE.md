@@ -6,7 +6,7 @@
 
 | 层 | 归属 | 职责 |
 |---|---|---|
-| 治理层 | `agents-md-authoring` | AGENTS 结构、稳定/易变分离、文档权威、Git/commit/身份/远端传输、约束区 mutation、机器检查原则 |
+| 治理层 | `agents-md-authoring` | AGENTS 结构、稳定/易变分离、文档权威、Git/commit/身份/远端传输、版本/tag/release 治理、约束区 mutation、机器检查原则 |
 | 发现/编排层 | 本仓库 `ai-project-discovery` | 项目事实发现、项目类型判断、审核门选择、角色/委派编排、Review Packet 流程 |
 
 本仓库不复制治理层规则全文；只在 skill 中说明何时必须调用/遵循 companion skill，以及缺失 companion 时如何停止治理生成并报告。
@@ -18,12 +18,15 @@ ai-project-discovery/
 ├── AGENTS.md
 ├── README.md
 ├── LICENSE
+├── VERSION
+├── CHANGELOG.md
 ├── install.ps1
 ├── install.sh
 ├── pyproject.toml
 ├── uv.lock
 ├── .github/workflows/quality.yml
 ├── docs/
+│   └── changes/
 ├── skill/ai-project-discovery/
 │   ├── SKILL.md
 │   ├── assets/
@@ -31,6 +34,7 @@ ai-project-discovery/
 │   └── scripts/agency_agents.py
 ├── tests/
 ├── tools/verify.py
+├── tools/check_version.py
 └── archive/project-discovery/
 ```
 
@@ -44,6 +48,7 @@ ai-project-discovery/
 - `scripts/agency_agents.py`：可选磁盘安装/检查工具，只证明磁盘文件状态，不证明运行时角色可调用。
 - `tests/`：单元测试和契约测试，使用临时目录，不触碰真实技能库。
 - `tools/verify.py`：本仓库统一验证入口。
+- `VERSION`、`pyproject.toml` version、`tools/check_version.py`：版本单一权威、镜像元数据和一致性机器检查。
 - `archive/project-discovery/`：旧技能冻结归档，仅供回溯，不参与执行。
 - `docs/`：本仓库自身治理，不是生成目标项目的模板。
 

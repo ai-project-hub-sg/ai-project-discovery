@@ -88,3 +88,12 @@
 - 决策：PR #1 通过 GitHub API 以 merge commit 合入 main；GitHub 侧 merge commit author 为 `ai-project-hub-sg <ai-project-hub@outlook.com>`，committer 为 `GitHub <noreply@github.com>`。该身份组合仅适用于用户明确批准的 GitHub PR merge commit，不扩展为本地普通提交身份。
 - 替代方案：squash merge、rebase merge、本地合并后推送。
 - 影响：Git 治理文档需要把该 merge commit 身份列入允许范围；直接 push main 仍禁止。
+
+## D-0011：采用 VERSIONING 与治理覆盖矩阵防止版本治理遗漏
+
+- 状态：proposed
+- 日期：2026-12-03
+- 批准证据：用户指出 ai- 系列已有版本管理约束，并追问“不仅仅是要补齐……新项目会遇到与我们现在一样的问题吗？要如何避免呢？”；具体实现待 PR 审核后转为 approved/rejected。
+- 决策：本仓库采用根 `VERSION` 作为当前开发目标版本权威，`pyproject.toml` version 只作镜像并由机器检查一致；新增 `docs/VERSIONING.md`、`CHANGELOG.md` 和 `tools/check_version.py`。同时把“治理覆盖矩阵”加入 `ai-project-discovery` companion contract，要求首次建项/工作流改版逐项标记 Git、CI、secrets、许可证、版本/tag/release/CHANGELOG、安装/部署等覆盖状态。
+- 替代方案：只在本仓库补版本文件，不改 skill；复制 `agents-md-authoring` 全部治理模板进本 skill；暂不建立版本管理。
+- 影响：公开、分发、安装、库/CLI/skill 或长期维护的新项目不得静默省略版本治理；裁剪必须写明理由并由用户批准。该变化不改变许可证，不授权自动 release/tag/CD。
