@@ -61,3 +61,30 @@
 - 批准证据：用户说“归档旧 project-discovery到本项目中，再agent中强调已归档，除回溯外，无需阅读，但是不要删除”。
 - 决策：旧技能复制到本仓库 `archive/project-discovery/` 作为冻结快照；正常任务不读取，除追溯旧行为外不引用；用户机器上的原目录不删除。
 - 影响：AGENTS 和 skill 文档都必须明确归档边界。
+
+## D-0008：main required approving review count 保持 0
+
+- 状态：approved
+- 日期：2026-12-03
+- 批准证据：用户说“保持0.目前项目没有别的贡献者”。
+- 决策：当前 main 保护不要求 GitHub Approve 数量；仍要求 PR、conversation resolution 和 `quality` check。若未来加入第二个有 write 权限的贡献者/身份，应重新评估是否改为 1。
+- 替代方案：required approving review count 改为 1；取消 PR 要求。
+- 影响：单贡献者项目不会因“PR 作者不能 approve 自己的 PR”而阻塞；人工审核责任由用户流程承担，不由 GitHub approval count 机器强制。
+
+## D-0009：技能交付包括远端仓库与本地技能库链接安装
+
+- 状态：approved
+- 日期：2026-12-03
+- 批准证据：用户回答“都需要”，并确认 PR 合并后需要真实安装和真实 agent 试用。
+- 决策：开发成果既推送到 GitHub 仓库，也在 PR 合并后链接安装到本地 `.agents`、Devin、Codex、Claude 四个技能库；真实安装使用 junction/symlink，不复制 skill 文件。
+- 替代方案：只交付远端仓库；只做本地安装；复制安装。
+- 影响：安装脚本必须幂等、不得擅自覆盖已有非链接目录；真实验收需区分“文件可读”和“宿主 runtime 已实际加载”。
+
+## D-0010：PR #1 使用 GitHub merge commit 合入
+
+- 状态：approved
+- 日期：2026-12-03
+- 批准证据：用户在 PR #1 审核后说“批准，执行吧”。
+- 决策：PR #1 通过 GitHub API 以 merge commit 合入 main；GitHub 侧 merge commit author 为 `ai-project-hub-sg <ai-project-hub@outlook.com>`，committer 为 `GitHub <noreply@github.com>`。该身份组合仅适用于用户明确批准的 GitHub PR merge commit，不扩展为本地普通提交身份。
+- 替代方案：squash merge、rebase merge、本地合并后推送。
+- 影响：Git 治理文档需要把该 merge commit 身份列入允许范围；直接 push main 仍禁止。
