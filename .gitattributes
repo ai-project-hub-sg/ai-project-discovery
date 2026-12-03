@@ -8,4 +8,6 @@
 *.yml text eol=lf
 *.yaml text eol=lf
 *.json text eol=lf
+*.toml text eol=lf
+*.lock text eol=lf
 LICENSE text eol=lf

@@ -20,16 +20,16 @@ uv run python <script>
 
 ## 2. 常用命令
 
-初始纯文档基线尚未包含 Python 实现；以下命令是开发分支的目标命令，实际可用性以文件存在和 PROJECT_STATUS 验证快照为准。
-
 | 用途 | 工作目录与命令 | 说明 |
 |---|---|---|
 | 创建/同步环境 | 仓库根：`uv sync` | 使用 `pyproject.toml`/`uv.lock` |
-| 编译检查 | 仓库根：`uv run python -m py_compile skill/ai-project-discovery/scripts/*.py tools/*.py tests/*.py` | Windows shell 不支持 glob 时由 verify 入口替代 |
-| 统一验证 | 仓库根：`uv run python tools/verify.py` | 链接、模板、秘密、脚本、契约检查 |
-| 单元测试 | 仓库根：`uv run python -m unittest discover -s tests -v` | 不触碰真实技能库 |
-| PowerShell 语法 | 仓库根：`powershell -NoProfile -Command "[ScriptBlock]::Create((Get-Content -Raw ./install.ps1)) > $null"` | 只检查解析，不执行安装 |
+| 统一验证 | 仓库根：`uv run python tools/verify.py` | Python 编译、链接、模板、秘密、契约、workflow、安装脚本语法和 lock 检查 |
+| 单元/契约测试 | 仓库根：`uv run python -m unittest discover -s tests -v` | 使用临时目录，不触碰真实技能库 |
+| commit message 检查 | 仓库根：`uv run python tools/check_commit_messages.py --git-range HEAD --repo .` | 按 [COMMIT_MESSAGES](COMMIT_MESSAGES.md) 验证 |
+| PowerShell 语法 | 仓库根：`powershell -NoProfile -Command "$null = [ScriptBlock]::Create((Get-Content -Raw ./install.ps1))"` | 只检查解析，不执行安装 |
 | Bash 语法 | 仓库根：`bash -n install.sh` | 只检查解析，不执行安装 |
+
+`tools/verify.py` 已聚合编译和脚本语法检查；需要单独调试时仍可运行表中单项命令。
 
 ## 3. 开发顺序
 

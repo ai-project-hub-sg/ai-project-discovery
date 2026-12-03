@@ -7,11 +7,11 @@
 | 字段 | 值 |
 |---|---|
 | 快照时间 | 2026-12-03 |
-| 阶段 | Phase 1：纯文档 main 基线 |
-| 状态 | 初始提交准备完成；远端分支保护尚未核验 |
-| 当前分支/远端 | 本地仓库尚未初始化；目标远端仓库存在且为空（`git ls-remote` 无 refs，退出码 0） |
-| 允许修改范围 | 纯文档、许可证、仓库级 `.gitignore`/`.gitattributes`；不包含 skill 实现代码 |
-| 下一门 | 用户授权后的纯 docs main 提交/推送与 main 保护配置核验 |
+| 阶段 | Phase 4：实现验证与开发分支交付 |
+| 状态 | skill 重写、模板、references、可选工具、安装脚本、测试、统一验证和 CI workflow 已完成并推送到开发分支；等待用户审核 |
+| 当前分支/远端 | `feat/skill-foundation` 跟踪 `origin/feat/skill-foundation`；`main` 已推送纯文档提交 `eb1cc901ac09b7946c1c4ddc23e3eea0c14792a7` |
+| 允许修改范围 | 开发分支上的 skill、archive、tests、tools、workflow、安装脚本和相关文档更新 |
+| 下一门 | 用户审核开发分支 Review Packet；通过后再进入 PR/CI/合并流程 |
 
 ## 用户已批准/补充的实施输入
 
@@ -22,22 +22,32 @@
 - Git push 使用 SSH；PR/main 分支保护设置使用 HTTPS API；Windows Credential Manager 中的 `github-ai` 凭据可用于该类授权 API 操作。
 - 旧 `project-discovery` 要归档进本仓库；在 agent 规则中强调它已归档，除回溯外无需阅读，但不要删除原目录。
 
+## 远端配置事实
+
+| 项目 | 已核验事实 | 时间 | 证据/限制 |
+|---|---|---|---|
+| main 初始提交 | `eb1cc901ac09b7946c1c4ddc23e3eea0c14792a7` 已推送到 `origin/main` | 2026-12-03 | `git ls-remote origin refs/heads/main` 返回同一 commit |
+| main 保护 | 要求 PR；`required_approving_review_count=0`；dismiss stale reviews；enforce admins；禁止 force push/delete；要求 conversation resolution；required check 为 `quality` 且 strict | 2026-12-03 | GitHub API GET `/branches/main/protection` 返回 200；token 未输出 |
+| required check `quality` | 已在保护规则中配置 | 2026-12-03 | workflow 已在本分支创建，但远端 CI 尚未实际运行，不能宣称 CI 通过 |
+
 ## 验证快照
 
 | 时间 | 命令/检查 | 结果 | 限制 |
 |---|---|---|---|
-| 2026-12-03 | `uv --version` | 通过：uv 0.13.6 | 只证明本机有 uv，不证明项目环境已创建 |
-| 2026-12-03 | `python --version` | 通过：Python 3.14.7 | 只证明系统 Python 存在；开发仍须用 uv 环境 |
-| 2026-12-03 | `ssh -G github-ai` | `hostname github.com`、`user git` | 只记录高层配置事实，不读取私钥 |
+| 2026-12-03 | `uv sync` | 通过；CPython 3.11.18，安装 `pyyaml==6.0.2` | 本地 uv 环境，不影响全局 Python |
+| 2026-12-03 | `uv run python tools/verify.py` | 通过 | 覆盖必需文件、Python 编译、Markdown 链接、secrets、skill contract、模板、许可证、归档、authority registry、workflow、uv lock、bash/PowerShell 语法 |
+| 2026-12-03 | `uv run python -m unittest discover -s tests -v` | 通过：37 tests | 覆盖 agency 工具、commit message、安装 smoke、skill contract、模板 |
 | 2026-12-03 | `ssh -o BatchMode=yes -T git@github-ai` | GitHub 认证为 `ai-project-hub-sg` | GitHub 无 shell，退出码 1 属预期 |
-| 2026-12-03 | `git ls-remote git@github-ai:ai-project-hub-sg/ai-project-discovery.git` | 退出码 0 且无 refs | 表明远端存在且为空；不代表可 push 或保护已配置 |
-| 2026-12-03 | `git ls-remote https://github.com/ai-project-hub-sg/ai-project-discovery.git` | 退出码 0 且无 refs | 只用于核验远端存在；不作为 Git transport 例外 |
+| 2026-12-03 | GitHub API repo GET | 200，仓库为 public | 只证明 API 凭据可用和仓库存在 |
+| 2026-12-03 | GitHub Actions quality run `47025163706` | 通过 | 适用于 commit `80eb9a18582bd484e0b928578e6de6853a9363ba`；若后续状态文档更新产生新提交，最新 CI 状态以远端 Actions 为准 |
+| 2026-12-03 | 真实技能库安装 | 未运行 | 安装只在临时 target root smoke test 中验证；未经用户审核不安装到真实技能库 |
+| 2026-12-03 | 真实 agent 试用 | 未运行 | 需用户审核后再决定是否安装/试用 |
 
 ## 未决事项
 
-1. 纯 docs 初始提交尚未创建、推送或核验。
-2. main 分支保护尚未配置或核验。
-3. skill 实现、安装脚本、CI、归档和验证尚未开始。
+1. 用户尚未审核本阶段 Review Packet。
+2. PR 尚未创建；CI 尚未在远端运行；main 尚未合并实现。
+3. fixture 项目生成结果已有模板/契约测试覆盖，但真实 agent 试用未执行。
 
 ## 不适用项
 

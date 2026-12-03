@@ -14,10 +14,11 @@
 | 触发 | 用途 |
 |---|---|
 | push 到 `main` | 主干质量核验 |
+| push 到 `feat/**` | 开发分支推送后的早期质量反馈 |
 | pull_request 目标 `main` | 合并前质量门禁 |
 | workflow_dispatch | 人工重跑/诊断 |
 
-如后续需要 feature push 触发，应在 workflow 与本文同步说明，避免重复或缺失。
+push 与 PR 可能同时触发同一分支检查；这是为了兼顾早期反馈和合并门禁，concurrency 仅按同一 ref 取消重复中的旧运行。
 
 ## 3. checkout 例外
 

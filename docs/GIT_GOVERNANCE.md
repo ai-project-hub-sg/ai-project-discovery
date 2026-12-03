@@ -69,9 +69,9 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 
 | 项目 | 政策 | 状态/证据 | 更新时间 |
 |---|---|---|---|
-| 远端仓库 | `git@github-ai:ai-project-hub-sg/ai-project-discovery.git` | 远端存在且为空；本地 remote 尚未配置 | 2026-12-03 |
-| 默认分支保护 | 禁止直接 push main，要求 PR 与检查 | 尚未配置/未核验 | 2026-12-03 |
-| required checks | 至少 quality workflow | 尚未配置；workflow 尚未存在 | 2026-12-03 |
+| 远端仓库 | `git@github-ai:ai-project-hub-sg/ai-project-discovery.git` | 本地 `origin` 已配置为该 SSH URL；纯 docs main 已推送 | 2026-12-03 |
+| 默认分支保护 | 禁止直接 push main，要求 PR 与检查 | GitHub API 已核验：要求 PR、enforce admins、禁止 force push/delete、要求 conversation resolution | 2026-12-03 |
+| required checks | 至少 quality workflow | GitHub API 已核验 required check `quality`、strict；workflow 在开发分支，远端 CI 尚未实际运行 | 2026-12-03 |
 | HTTP(S) Git remote 例外 | 无默认允许 | 本地无 HTTP(S) remote；HTTPS API 仅用于 PR/保护 | 2026-12-03 |
 
 ## 变更日志
@@ -79,3 +79,4 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 | 日期 | 变化 | 原因/证据 |
 |---|---|---|
 | 2026-12-03 | 初始记录 | 用户要求按 PROJECT_PLAN 启动实现，并补充 git/凭据边界 |
+| 2026-12-03 | 配置 SSH origin、推送纯 docs main、设置 main 保护 | 用户明确授权先提交纯 docs main、设置保护并开分支开发；GitHub API 已核验保护规则 |

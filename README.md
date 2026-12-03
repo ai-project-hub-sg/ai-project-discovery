@@ -24,6 +24,28 @@
 - 测试计划：[docs/TEST_PLAN.md](docs/TEST_PLAN.md)
 - Git 治理：[docs/GIT_GOVERNANCE.md](docs/GIT_GOVERNANCE.md)
 
-## 当前仓库形态
+## 安装与开发
 
-首个 `main` 提交是纯文档基线，只包含治理、需求、架构、开发和许可证材料；skill 实现在受保护分支上完成后再经审核、CI 与 PR 合入。
+安装脚本只创建 junction/symlink，不复制 skill 文件；默认目标包括 `~/.agents/skills`、Devin、Codex 和 Claude 的技能目录。未经用户明确授权，不要在真实技能库执行安装。
+
+```powershell
+# Windows PowerShell：先审阅脚本，再在用户授权后执行
+.\install.ps1
+```
+
+```bash
+# Git Bash / Linux / macOS：可用 -t 指向临时 target root 做 smoke test
+./install.sh -t /tmp/ai-project-discovery-skills
+```
+
+开发环境使用 `uv`：
+
+```bash
+uv sync
+uv run python tools/verify.py
+uv run python -m unittest discover -s tests -v
+```
+
+## 仓库形态
+
+首个 `main` 提交是纯文档基线；后续实现经开发分支、人工审核、CI 与 PR 合入。仓库当前结构、模块边界和归档规则见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
