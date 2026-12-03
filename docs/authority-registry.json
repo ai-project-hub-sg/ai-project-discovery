@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "updated": "2026-12-03",
+  "facts": [
+    {
+      "key": "project-status",
+      "authority": "docs/PROJECT_STATUS.md",
+      "description": "阶段、验证快照、远端核验状态、未决事项"
+    },
+    {
+      "key": "decisions",
+      "authority": "docs/DECISIONS.md",
+      "description": "用户批准、决策理由、替代方案"
+    },
+    {
+      "key": "product-scope",
+      "authority": "docs/PRD.md",
+      "description": "项目目标、范围、验收标准"
+    },
+    {
+      "key": "architecture",
+      "authority": "docs/ARCHITECTURE.md",
+      "description": "模块边界、目录结构、安全边界"
+    },
+    {
+      "key": "development-commands",
+      "authority": "docs/DEVELOPMENT.md",
+      "description": "uv 环境和开发命令"
+    },
+    {
+      "key": "test-strategy",
+      "authority": "docs/TEST_PLAN.md",
+      "description": "测试策略与验收设计"
+    },
+    {
+      "key": "git-governance",
+      "authority": "docs/GIT_GOVERNANCE.md",
+      "description": "Git 身份、署名、远端传输、分支保护"
+    },
+    {
+      "key": "commit-messages",
+      "authority": "docs/COMMIT_MESSAGES.md",
+      "description": "commit message 规范"
+    },
+    {
+      "key": "ci-policy",
+      "authority": "docs/CI_CD.md",
+      "description": "CI 政策、触发边界和 checkout 例外"
+    },
+    {
+      "key": "license-text",
+      "authority": "LICENSE",
+      "description": "LGPL-2.1-only 许可证全文"
+    }
+  ]
+}
