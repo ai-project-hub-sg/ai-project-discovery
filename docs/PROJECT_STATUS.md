@@ -8,8 +8,8 @@
 |---|---|
 | 快照时间 | 2026-12-03 |
 | 阶段 | Phase 4：实现验证与开发分支交付 |
-| 状态 | skill 重写、模板、references、可选工具、安装脚本、测试、统一验证和 CI workflow 已在本地完成；等待提交/推送后的用户审核 |
-| 当前分支/远端 | 本地分支 `feat/skill-foundation`；`main` 已推送纯文档提交 `eb1cc901ac09b7946c1c4ddc23e3eea0c14792a7` |
+| 状态 | skill 重写、模板、references、可选工具、安装脚本、测试、统一验证和 CI workflow 已完成并推送到开发分支；等待用户审核 |
+| 当前分支/远端 | `feat/skill-foundation` 跟踪 `origin/feat/skill-foundation`；`main` 已推送纯文档提交 `eb1cc901ac09b7946c1c4ddc23e3eea0c14792a7` |
 | 允许修改范围 | 开发分支上的 skill、archive、tests、tools、workflow、安装脚本和相关文档更新 |
 | 下一门 | 用户审核开发分支 Review Packet；通过后再进入 PR/CI/合并流程 |
 
@@ -39,7 +39,7 @@
 | 2026-12-03 | `uv run python -m unittest discover -s tests -v` | 通过：37 tests | 覆盖 agency 工具、commit message、安装 smoke、skill contract、模板 |
 | 2026-12-03 | `ssh -o BatchMode=yes -T git@github-ai` | GitHub 认证为 `ai-project-hub-sg` | GitHub 无 shell，退出码 1 属预期 |
 | 2026-12-03 | GitHub API repo GET | 200，仓库为 public | 只证明 API 凭据可用和仓库存在 |
-| 2026-12-03 | GitHub Actions | 未运行 | workflow 尚未推送到远端触发；不得宣称 CI 通过 |
+| 2026-12-03 | GitHub Actions quality run `47025163706` | 通过 | 适用于 commit `80eb9a18582bd484e0b928578e6de6853a9363ba`；若后续状态文档更新产生新提交，最新 CI 状态以远端 Actions 为准 |
 | 2026-12-03 | 真实技能库安装 | 未运行 | 安装只在临时 target root smoke test 中验证；未经用户审核不安装到真实技能库 |
 | 2026-12-03 | 真实 agent 试用 | 未运行 | 需用户审核后再决定是否安装/试用 |
 
