@@ -91,9 +91,9 @@
 
 ## D-0011：采用 VERSIONING 与 governance contract consumer 防止治理遗漏
 
-- 状态：proposed
+- 状态：approved
 - 日期：2026-12-03（2026-12-05 按用户指示修正设计）
-- 批准证据：用户指出 ai- 系列已有版本管理约束，并追问“不仅仅是要补齐……新项目会遇到与我们现在一样的问题吗？要如何避免呢？”；随后明确指出硬编码治理清单缺乏扩展性，并指示“修正cr-0001和d-0011”“按推荐实现”。具体实现待 PR 审核后转为 approved/rejected。
+- 批准证据：用户指出 ai- 系列已有版本管理约束，并追问“不仅仅是要补齐……新项目会遇到与我们现在一样的问题吗？要如何避免呢？”；随后明确指出硬编码治理清单缺乏扩展性，并指示“修正cr-0001和d-0011”“按推荐实现”。用户随后明确批准合并 PR #2；PR #2 已合入 main，故转为 approved。
 - 决策：本仓库采用根 `VERSION` 作为当前开发目标版本权威，`pyproject.toml` version 只作镜像并由机器检查一致；新增 `docs/VERSIONING.md`、`CHANGELOG.md` 和 `tools/check_version.py`。同时把 `ai-project-discovery` 的治理覆盖设计修正为 `agents-md-authoring/governance-contract.json` consumer：逐项动态枚举 contract items，使用 reference evaluator、coverage artifact、canonical hash/version 校验和 fail-closed 语义；删除静态硬编码治理清单模板，不复制第二份治理权威。
 - 替代方案：只在本仓库补版本文件，不改 skill；继续维护 hardcoded 治理覆盖矩阵；复制 `agents-md-authoring` 全部治理模板进本 skill；vendored contract/evaluator 作为 fallback；暂不建立版本管理。
 - 影响：公开、分发、安装、库/CLI/skill 或长期维护的新项目不得静默省略版本治理；`agents-md-authoring` MINOR 新增治理项/谓词应自动进入枚举；companion 缺失、歧义、不兼容、hash/version drift、unknown 或 missing 未豁免时不得声称治理生成完成。该变化不改变许可证，不授权自动 release/tag/CD。
