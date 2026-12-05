@@ -31,9 +31,21 @@ function Assert-MainLinkSource {
     }
     $git = Get-Command git -ErrorAction SilentlyContinue
     if (-not $git) { return }
-    $inside = (& git -C $project rev-parse --is-inside-work-tree 2>$null | Select-Object -First 1)
-    if ($LASTEXITCODE -ne 0 -or $inside -ne 'true') { return }
-    $branch = (& git -C $project rev-parse --abbrev-ref HEAD 2>$null | Select-Object -First 1)
+    $previousErrorActionPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $insideOutput = @(& git -C $project rev-parse --is-inside-work-tree 2>$null)
+        $insideExit = $LASTEXITCODE
+        $branchOutput = @(& git -C $project rev-parse --abbrev-ref HEAD 2>$null)
+        $branchExit = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+    }
+    if ($insideExit -ne 0 -or $insideOutput.Count -eq 0 -or $insideOutput[0].Trim() -ne 'true') { return }
+    $branch = if ($branchOutput.Count -gt 0) { $branchOutput[0].Trim() } else { 'unknown' }
+    if ($branchExit -ne 0) {
+        throw "Default runtime link source is inside git, but the current branch could not be determined. Use the main worktree or set AI_PROJECT_DISCOVERY_ALLOW_NON_MAIN_SOURCE=1 for an explicit test/exception."
+    }
     if ($branch -ne 'main') {
         throw "Default runtime link source must be the primary checkout of branch main (current: $branch). Use the main worktree, choose copy installation for fixed versions, or set AI_PROJECT_DISCOVERY_ALLOW_NON_MAIN_SOURCE=1 for an explicit test/exception."
     }

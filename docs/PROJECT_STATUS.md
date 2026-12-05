@@ -8,10 +8,10 @@
 |---|---|
 | 快照时间 | 2026-12-05 |
 | 阶段 | Phase 6：版本治理与 governance contract consumer 提案实施完成，等待用户审核 |
-| 状态 | PR #1 已合入 `main` 且 main quality CI 曾通过；runtime link 已改为锚定主 `main` 工作树；feature 开发已移到独立 worktree；CR-0001/D-0011 已修正为 contract consumer 设计并在本地分支实施，尚未 push/PR/合并 |
-| 当前分支/远端 | `main` 本地/远端曾因 PR #1 到 `63450931ca653730a24d5ab84dc2779375dfa745`；`feat/versioning-governance` 是本地实施分支，尚未推送 |
+| 状态 | PR #1 已合入 `main` 且 main quality CI 曾通过；runtime link 已改为锚定主 `main` 工作树；feature 开发已移到独立 worktree；CR-0001/D-0011 已修正为 contract consumer 设计并推送为 PR #2，等待远端 CI 与用户审核合并 |
+| 当前分支/远端 | `main` 本地/远端曾因 PR #1 到 `63450931ca653730a24d5ab84dc2779375dfa745`；`feat/versioning-governance` 已推送并打开 PR #2，尚未合并 |
 | 允许修改范围 | 状态、决策、CR、版本治理、CI tag 检查、contract consumer helper/references/templates/tests、安装源 fail-closed 防护；不改变许可证、归档边界或 AGENTS 约束区 |
-| 下一门 | 用户审核 CR-0001/D-0011/D-0012 与本地实施结果；批准后才可 push/PR/合并 |
+| 下一门 | 远端 CI 通过后由用户审核 PR #2；批准后才可合并 |
 
 ## 用户已批准/补充的实施输入
 
@@ -58,7 +58,7 @@
 
 ## 未决事项
 
-1. CR-0001/D-0011 尚未经用户最终审核；版本治理与 contract consumer 仍未合入 main。
+1. CR-0001/D-0011 尚未经用户最终审核；版本治理与 contract consumer 已提交 PR #2，但仍未合入 main。
 2. 远端 `feat/skill-foundation` 分支尚未删除；分支删除需要用户当次明确授权。
 3. Codex、Claude、`.agents` runtime 未实际启动验证；目前只验证安装结构、链接和文件内容。
 4. 旧 `project-discovery` 用户级原目录按要求保留；是否在未来禁用/改名/移除需要另行决策。

@@ -152,6 +152,15 @@ name: ai-project-discovery
                 check=False,
             )
             self.assertEqual(init.returncode, 0, init.stdout)
+            (project / "seed.txt").write_text("seed\n", encoding="utf-8")
+            subprocess.run(["git", "add", "seed.txt"], cwd=project, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            subprocess.run(
+                ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-m", "seed"],
+                cwd=project,
+                check=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
             env = os.environ.copy()
             home = base / "home"
             appdata = base / "appdata"
