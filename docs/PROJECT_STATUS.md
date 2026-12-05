@@ -7,11 +7,11 @@
 | 字段 | 值 |
 |---|---|
 | 快照时间 | 2026-12-05 |
-| 阶段 | Phase 6：版本治理与 governance contract consumer 提案实施完成，等待用户审核 |
-| 状态 | PR #1 已合入 `main` 且 main quality CI 曾通过；runtime link 已改为锚定主 `main` 工作树；feature 开发已移到独立 worktree；CR-0001/D-0011 已修正为 contract consumer 设计并推送为 PR #2，等待远端 CI 与用户审核合并 |
-| 当前分支/远端 | `main` 本地/远端曾因 PR #1 到 `63450931ca653730a24d5ab84dc2779375dfa745`；`feat/versioning-governance` 已推送并打开 PR #2，尚未合并 |
+| 阶段 | Phase 7：版本治理与 governance contract consumer 已合并并完成 runtime closeout |
+| 状态 | PR #1 已合入 `main` 且 main quality CI 曾通过；runtime link 已改为锚定主 `main` 工作树；feature 开发已移到独立 worktree；CR-0001/D-0011 已随 PR #2 批准并合入 main；main CI 通过；主 main 工作树已 fast-forward，runtime 正在消费已审核版本 |
+| 当前分支/远端 | `main` 本地/远端已到 PR #2 merge commit `b0d8ce982eb90b5e97b4b68c9cbf1429c4093e50`；`feat/versioning-governance` 本地/远端分支已删除，原 worktree 改为本状态更新分支 |
 | 允许修改范围 | 状态、决策、CR、版本治理、CI tag 检查、contract consumer helper/references/templates/tests、安装源 fail-closed 防护；不改变许可证、归档边界或 AGENTS 约束区 |
-| 下一门 | 远端 CI 通过后由用户审核 PR #2；批准后才可合并 |
+| 下一门 | 审核并合并本 post-merge 状态更新；之后无治理实施阻塞项 |
 
 ## 用户已批准/补充的实施输入
 
@@ -33,6 +33,7 @@
 |---|---|---|---|
 | main 初始提交 | `eb1cc901ac09b7946c1c4ddc23e3eea0c14792a7` 曾推送到 `origin/main` | 2026-12-03 | `git ls-remote origin refs/heads/main` 曾返回同一 commit；现已被 merge commit 前进 |
 | PR #1 | 已通过 GitHub API 合并；merge commit 为 `63450931ca653730a24d5ab84dc2779375dfa745` | 2026-12-03 | API 返回 `merged=true`；本地 `main` 曾 fast-forward 到同一 commit |
+| PR #2 | 已通过 GitHub API 合并；merge commit 为 `b0d8ce982eb90b5e97b4b68c9cbf1429c4093e50` | 2026-12-05 | API 返回 `merged=true`；合并前 quality 成功且 mergeable_state 为 clean |
 | main 保护 | 要求 PR；`required_approving_review_count=0`；dismiss stale reviews；enforce admins；禁止 force push/delete；要求 conversation resolution；required check 为 `quality` 且 strict | 2026-12-03 | GitHub API GET `/branches/main/protection` 返回 200；token 未输出 |
 | main CI | quality run `47026897693` 在 merge commit `63450931ca653730a24d5ab84dc2779375dfa745` 上成功 | 2026-12-03 | GitHub Actions API 返回 `status=completed`、`conclusion=success` |
 
@@ -49,20 +50,22 @@
 | 2026-12-05 | `uv run python -m unittest discover -s tests -v` | 通过：57 tests | 覆盖 agency 工具、commit message、安装 smoke、非 main 安装源 fail-closed、skill contract、模板、governance consumer fixture、版本/tag/pyproject 一致性 |
 | 2026-12-05 | real companion smoke：`init-facts`、`evaluate`、`init-coverage`、`validate-coverage`、`render-coverage` | 通过：contract 1.3.0、13 个 predicates、14 个 items、coverage validator 通过、Markdown 渲染成功 | 使用本机当前 `agents-md-authoring` runtime 只读调用；不代表目标项目已完成证据审核；canonical hash 为 `d5ebfaba5d352e7f078c0b2532fed55323cf47b3a7f21aed93a16ad959e622d2` |
 | 2026-12-05 | 非 main checkout 默认安装防护手工复现 | 通过：feature checkout 上 `bash install.sh` 未触碰默认 runtime，exit 1 并提示必须从 main 安装 | 同一行为已由 bash 与 PowerShell 自动化测试覆盖；手工复现只验证 bash 路径 |
+| 2026-12-05 | PR #2 quality runs | 通过：push run `47501073389` 与 pull_request run `47501076533` 均在 head `63047ab9bc0db44352893b183e6c92bc9f18957c` 上成功 | 首次 run 曾因跨平台 PowerShell git 探测失败；已由 `63047ab` 修复并重新通过 |
+| 2026-12-05 | main post-merge quality run `47501690386` | 通过 | 适用于 merge commit `b0d8ce982eb90b5e97b4b68c9cbf1429c4093e50` |
+| 2026-12-05 | post-merge runtime closeout | 通过：主 main 工作树 fast-forward 到 merge commit；四个 runtime junction 仍指向主 main 工作树；consumer helper 存在且 `locate` 成功 | 只证明当次本机 runtime 状态；之后仍需现场查询 |
 
 ## 版本与 consumer 治理现状
 
-`main` 当前只有 `pyproject.toml` 中的开发版字段 `0.1.0-dev`，没有完整版本管理。本地 `feat/versioning-governance` 分支按 CR-0001/D-0011 提案补齐：根 `VERSION` 为当前开发目标版本权威，`pyproject.toml` version 镜像它，`docs/VERSIONING.md` 定义 SemVer/tag/release 授权边界，`CHANGELOG.md` 记录变更，`tools/check_version.py` 和 CI/verify 做机器检查。
+`main` 已建立版本治理：根 `VERSION` 为当前开发目标版本权威，`pyproject.toml` version 镜像它，`docs/VERSIONING.md` 定义 SemVer/tag/release 授权边界，`CHANGELOG.md` 记录变更，`tools/check_version.py` 和 CI/verify 做机器检查。
 
-同一分支还把初版硬编码治理覆盖矩阵修正为 governance contract consumer：新增 `skill/ai-project-discovery/scripts/governance_contract.py`，动态定位 `agents-md-authoring/governance-contract.json`、生成 facts/coverage 骨架、调用 reference evaluator/validator、渲染 Markdown，并删除静态 `GOVERNANCE_COVERAGE.template.md`。该提案尚未推送、未 PR、未合并，不能视为 main 已建立这些机制。
+`main` 也已建立 governance contract consumer：`skill/ai-project-discovery/scripts/governance_contract.py` 动态定位 `agents-md-authoring/governance-contract.json`、生成 facts/coverage 骨架、调用 reference evaluator/validator、渲染 Markdown；静态 `GOVERNANCE_COVERAGE.template.md` 已删除。CR-0001/D-0011 已批准并随 PR #2 合入。
 
 ## 未决事项
 
-1. CR-0001/D-0011 尚未经用户最终审核；版本治理与 contract consumer 已提交 PR #2，但仍未合入 main。
-2. 远端 `feat/skill-foundation` 分支尚未删除；分支删除需要用户当次明确授权。
-3. Codex、Claude、`.agents` runtime 未实际启动验证；目前只验证安装结构、链接和文件内容。
-4. 旧 `project-discovery` 用户级原目录按要求保留；是否在未来禁用/改名/移除需要另行决策。
-5. 其他 ai- 系列技能的 runtime 安装源是否逐一整改，不属于本 CR 范围；如需处理应分别决策。
+1. 远端 `feat/skill-foundation` 分支尚未删除；分支删除需要用户当次明确授权。
+2. Codex、Claude、`.agents` runtime 未实际启动验证；目前只验证安装结构、链接和文件内容。
+3. 旧 `project-discovery` 用户级原目录按要求保留；是否在未来禁用/改名/移除需要另行决策。
+4. 其他 ai- 系列技能的 runtime 安装源是否逐一整改，不属于本 CR 范围；如需处理应分别决策。
 
 ## 不适用项
 
