@@ -7,7 +7,7 @@
 ## 边界
 
 - 本技能负责：发现项目事实、判断项目类型、选择适用审核门、组织需求/架构/验收材料、输出一页以内 Review Packet。
-- 根 `AGENTS.md` 结构、稳定/易变分离、Git/commit/身份/远端传输与机器化治理原则由 companion skill `agents-md-authoring` 提供；本技能不复制第二套治理真相。
+- 根 `AGENTS.md` 结构、稳定/易变分离、Git/commit/身份/远端传输与机器化治理原则由 companion skill `agents-md-authoring` 提供；本技能作为 governance contract consumer 逐项枚举 companion contract，不复制第二套治理真相或硬编码治理清单。
 - `agency-agents` 角色工具只作为可选补强；角色/子代理不是流程正确性的前提。
 - 本仓库不是产品 UI、后端服务或数据库项目。
 
@@ -23,10 +23,11 @@
 - 开发环境（uv）：[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
 - 测试计划：[docs/TEST_PLAN.md](docs/TEST_PLAN.md)
 - Git 治理：[docs/GIT_GOVERNANCE.md](docs/GIT_GOVERNANCE.md)
+- 版本与发布控制：[docs/VERSIONING.md](docs/VERSIONING.md)、[CHANGELOG.md](CHANGELOG.md)
 
 ## 安装与开发
 
-安装脚本只创建 junction/symlink，不复制 skill 文件；默认目标包括 `~/.agents/skills`、Devin、Codex 和 Claude 的技能目录。未经用户明确授权，不要在真实技能库执行安装。
+安装脚本只创建 junction/symlink，不复制 skill 文件；默认目标包括 `~/.agents/skills`、Devin、Codex 和 Claude 的技能目录。未经用户明确授权，不要在真实技能库执行安装。本项目自身的 runtime link 政策是锚定主 `main` 工作树；feature 开发使用独立 worktree。若未来需要固定版本，应使用 copy 安装并手动管理更新/回滚。
 
 ```powershell
 # Windows PowerShell：先审阅脚本，再在用户授权后执行

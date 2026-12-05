@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import unittest
 from pathlib import Path
 
@@ -52,6 +53,7 @@ class SkillContractTests(unittest.TestCase):
             "references/companion-skills.md",
             "references/agency-agents-security.md",
             "scripts/agency_agents.py",
+            "scripts/governance_contract.py",
         ]
         for rel in required:
             with self.subTest(rel=rel):
@@ -64,6 +66,33 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("不得用过时 fallback 静默生成治理文件", text)
         self.assertIn("旧版 `project-discovery` 已归档", text)
         self.assertIn("角色只是一种可选执行资源", text)
+        self.assertIn("治理契约 consumer 核对", text)
+        self.assertIn("逐项枚举当前 contract items", text)
+        self.assertIn("docs/GOVERNANCE_COVERAGE.json", text)
+
+    def test_companion_contract_is_dynamic_consumer_protocol(self) -> None:
+        text = (SKILL_ROOT / "references" / "companion-skills.md").read_text(encoding="utf-8")
+        for phrase in (
+            "治理契约 consumer 流程",
+            "governance-contract.json",
+            "逐项枚举",
+            "**不得**在本 reference、模板、脚本或目标项目中硬编码第二份治理项清单",
+            "evaluate_governance_contract.py",
+            "validate-coverage",
+            "canonical SHA-256",
+        ):
+            self.assertIn(phrase, text)
+        self.assertNotIn("| 版本/tag/release/CHANGELOG |", text)
+
+    def test_no_contract_item_id_list_is_hardcoded_in_skill_operational_files(self) -> None:
+        pattern = re.compile(r"\b(?:core|git|info|agents|ci|release|runtime|branch|license|security|ui|deploy|docs)\.(?!md\b)[a-z0-9-]+")
+        files = [SKILL_ROOT / "SKILL.md", SKILL_ROOT / "scripts" / "governance_contract.py"]
+        files.extend((SKILL_ROOT / "references").glob("*.md"))
+        files.extend((SKILL_ROOT / "assets").glob("*.md"))
+        for path in files:
+            with self.subTest(path=path.relative_to(SKILL_ROOT)):
+                matches = pattern.findall(path.read_text(encoding="utf-8"))
+                self.assertEqual(matches, [])
 
     def test_unverified_codex_metadata_is_not_carried_forward(self) -> None:
         self.assertFalse((SKILL_ROOT / "agents" / "openai.yaml").exists())

@@ -13,6 +13,7 @@
 | Git 身份、署名、远端传输、分支保护政策 | [GIT_GOVERNANCE](GIT_GOVERNANCE.md) | AGENTS 只放必须立即看到的摘要 |
 | commit message 规范 | [COMMIT_MESSAGES](COMMIT_MESSAGES.md) | 不在多处复制正则或细则 |
 | CI 政策与触发边界 | [CI_CD](CI_CD.md) | workflow 是实际配置，不代表政策全文 |
+| 版本号、tag、release 流程 | [VERSIONING](VERSIONING.md) + 根目录 `VERSION` | `pyproject.toml` 只镜像 `VERSION`；CHANGELOG 只记录变更说明 |
 | 许可证选择 | [DECISIONS](DECISIONS.md) D-0003 + [LICENSE](../LICENSE) | README/metadata 只声明同一 SPDX ID |
 | skill 行为 | `skill/ai-project-discovery/SKILL.md` 及 references | archive 不作为权威 |
 | 旧版行为 | `archive/project-discovery/` | 仅供回溯，不指导新行为 |

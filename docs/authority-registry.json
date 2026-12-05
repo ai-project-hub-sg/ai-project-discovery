@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-03",
+  "updated": "2026-12-05",
   "facts": [
     {
       "key": "project-status",
@@ -48,6 +48,16 @@
       "description": "CI 政策、触发边界和 checkout 例外"
     },
     {
+      "key": "versioning-policy",
+      "authority": "docs/VERSIONING.md",
+      "description": "版本号、tag、release 流程和授权边界"
+    },
+    {
+      "key": "current-target-version",
+      "authority": "VERSION",
+      "description": "当前开发目标版本；pyproject.toml 只能镜像"
+    },
+    {
       "key": "license-text",
       "authority": "LICENSE",
       "description": "LGPL-2.1-only 许可证全文"
@@ -56,6 +66,11 @@
       "key": "skill-behavior",
       "authority": "skill/ai-project-discovery/SKILL.md",
       "description": "ai-project-discovery skill 行为和触发边界"
+    },
+    {
+      "key": "governance-consumer-protocol",
+      "authority": "skill/ai-project-discovery/references/companion-skills.md",
+      "description": "governance contract consumer 定位、求值、coverage artifact 与 fail-closed 协议"
     },
     {
       "key": "legacy-archive",

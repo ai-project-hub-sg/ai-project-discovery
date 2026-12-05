@@ -70,6 +70,8 @@ description: 根据 README、Git、代码和用户目标发现项目事实，判
 | `docs/PROJECT_STATUS.md` | [PROJECT_STATUS.template](assets/PROJECT_STATUS.template.md) | 阶段、验证快照、批准状态、未决事项 |
 | `docs/DECISIONS.md` | [DECISIONS.template](assets/DECISIONS.template.md) | 决策、批准证据、替代方案 |
 | `docs/STAGE_GATES.md` | [STAGE_GATES.template](assets/STAGE_GATES.template.md) | 项目类型对应审核门、裁剪理由、进入条件 |
+| `docs/GOVERNANCE_COVERAGE.json` | `scripts/governance_contract.py init-coverage` 动态生成 | machine-readable companion 治理覆盖 artifact、逐项证据、裁剪/豁免状态（首次建项/工作流改版） |
+| `docs/GOVERNANCE_COVERAGE.md` | `scripts/governance_contract.py render-coverage` 动态渲染 | 面向人工审核的治理覆盖摘要；不得手工维护成第二份清单 |
 | `docs/WIREFRAMES.md` | [WIREFRAMES.template](assets/WIREFRAMES.template.md) | 产品 UI 低保真页面/跳转/状态索引（条件适用） |
 | `docs/DESIGN_SPEC.md` | [DESIGN_SPEC.template](assets/DESIGN_SPEC.template.md) | 产品 UI 高保真视觉规格（条件适用） |
 | `docs/PRODUCT_BASELINE.md` | [PRODUCT_BASELINE.template](assets/PRODUCT_BASELINE.template.md) | 可点击 Demo 与产品基线（条件适用） |
@@ -78,13 +80,23 @@ description: 根据 README、Git、代码和用户目标发现项目事实，判
 
 这些模板只覆盖发现/编排层。根 `AGENTS.md`、Git 治理、commit 规范、信息权威 registry 和机器检查模板由 `agents-md-authoring` 提供或审计；不要从本 skill 复制第二套。
 
-### 5. 阶段推进与人工审核
+### 5. 治理契约 consumer 核对（首次建项/工作流改版强制）
+
+治理生成完成前，必须按 [companion-skills](references/companion-skills.md) 的 consumer 流程读取 `agents-md-authoring/governance-contract.json`，逐项枚举当前 contract items。不得在本 skill、模板或目标项目中硬编码第二份治理项清单；contract MINOR 新增项必须无需修改本 skill 即进入覆盖 artifact。
+
+标准产物是 `docs/GOVERNANCE_COVERAGE.json`（machine-readable artifact）和由它渲染的 `docs/GOVERNANCE_COVERAGE.md`（人类审核摘要）。使用 `scripts/governance_contract.py` 完成 companion 定位、facts 骨架生成、reference evaluator 求值、coverage 校验和 Markdown 渲染。Markdown 摘要不得手工维护成另一份权威清单。
+
+每个 contract item 必须恰好出现一次。`not_applicable` 只能表示 `applies_when` 客观为 false；适用但暂缓必须标记 `waived` 并记录用户批准证据；未知事实必须保持 `unknown`，不得当成 false。项目特有扩展只能放入 `project_specific_extensions`。
+
+如果 companion 缺失或歧义、contract/version/hash 不兼容、存在影响判断的 unknown，或适用项仍 `missing` 且未获豁免，不得把治理生成声称为完成；必须在 Review Packet 中列出缺口并停在人工门。
+
+### 6. 阶段推进与人工审核
 
 每个阶段结束都停在人工门，输出一页以内 Review Packet。产品 UI 项目默认保留：需求/架构 → 粗图 → 高保真 → 可点击 Demo → 后端/联调 → 测试/发布检查。非 UI 项目使用 [project-type-gates](references/project-type-gates.md) 中的替代验收门。
 
 不要用 Markdown 描述代替图稿，也不要用静态图冒充可操作 Demo。已批准项目的局部修复不重做原型；只有影响基线的变化才重开相应审核门。
 
-### 6. 角色/委派（可选）
+### 7. 角色/委派（可选）
 
 角色只是一种可选执行资源，不是流程正确性的前提。按 [role-orchestration](references/role-orchestration.md) 先定义职责，再映射到当前宿主真实可用能力：
 

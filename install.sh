@@ -5,6 +5,9 @@
 #   ./install.sh -f              # replace old copies or incorrect links
 #   ./install.sh -u              # remove links (real directory copies are not deleted without -f)
 #   ./install.sh -t <dir>        # custom skill root; repeatable
+#
+# Default runtime installs must run from a checkout of branch main.
+# Set AI_PROJECT_DISCOVERY_ALLOW_NON_MAIN_SOURCE=1 only for explicit tests/exceptions.
 set -euo pipefail
 
 project="$(cd "$(dirname "$0")" && pwd)"
@@ -15,7 +18,7 @@ uninstall=0
 custom_roots=()
 
 usage() {
-  sed -n '2,7p' "$0"
+  sed -n '2,9p' "$0"
 }
 
 while [ $# -gt 0 ]; do
@@ -32,6 +35,25 @@ while [ $# -gt 0 ]; do
 done
 
 [ -f "$skill_src/SKILL.md" ] || { echo "missing skill definition: $skill_src/SKILL.md" >&2; exit 1; }
+
+assert_main_link_source() {
+  [ "$uninstall" = 1 ] && return 0
+  [ "${#custom_roots[@]}" -gt 0 ] && return 0
+  if [ "${AI_PROJECT_DISCOVERY_ALLOW_NON_MAIN_SOURCE:-}" = 1 ]; then
+    echo "warning: non-main install source explicitly allowed by environment override" >&2
+    return 0
+  fi
+  if git -C "$project" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    branch="$(git -C "$project" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
+    if [ "$branch" != "main" ]; then
+      echo "error: default runtime link source must be the primary checkout of branch main (current: ${branch:-unknown})" >&2
+      echo "use the main worktree, choose copy installation for fixed versions, or set AI_PROJECT_DISCOVERY_ALLOW_NON_MAIN_SOURCE=1 for an explicit test/exception" >&2
+      exit 1
+    fi
+  fi
+}
+
+assert_main_link_source
 
 home_dir="${USERPROFILE:-$HOME}"
 appdata="${APPDATA:-$home_dir/.config}"

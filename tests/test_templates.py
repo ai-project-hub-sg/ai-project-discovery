@@ -38,7 +38,7 @@ class TemplateTests(unittest.TestCase):
 
     def test_discovery_template_requires_evidence_and_confidence(self) -> None:
         text = (ASSETS / "PROJECT_DISCOVERY.template.md").read_text(encoding="utf-8")
-        for phrase in ("事实 / 推断 / 建议 / 待确认", "置信度", "项目类型与审核门", "持久化", "前端复杂度"):
+        for phrase in ("事实 / 推断 / 建议 / 待确认", "置信度", "项目类型与审核门", "持久化", "前端复杂度", "分发/版本/发布"):
             self.assertIn(phrase, text)
 
     def test_status_and_decisions_separate_approval_evidence(self) -> None:
@@ -54,6 +54,13 @@ class TemplateTests(unittest.TestCase):
         self.assertIn("任何“不适用”都必须写明理由", text)
         self.assertIn("何时重新启用", text)
         self.assertIn("Review Packet", text)
+
+    def test_static_governance_checklist_template_is_removed(self) -> None:
+        self.assertFalse((ASSETS / "GOVERNANCE_COVERAGE.template.md").exists())
+        skill_text = (ROOT / "skill" / "ai-project-discovery" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("docs/GOVERNANCE_COVERAGE.json", skill_text)
+        self.assertIn("逐项枚举当前 contract items", skill_text)
+        self.assertNotIn("Git 身份/署名/远端传输、commit 规范、分支/PR/CI", skill_text)
 
     def test_ui_templates_require_real_artifacts(self) -> None:
         wireframes = (ASSETS / "WIREFRAMES.template.md").read_text(encoding="utf-8")

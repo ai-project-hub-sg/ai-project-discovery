@@ -3,9 +3,9 @@
 ## 1. 政策
 
 - 本仓库需要 GitHub Actions quality workflow。
-- CI 至少检查：Python 编译、Markdown 链接、模板、secrets、skill contract、单元测试、安装脚本语法、commit message 和 diff whitespace。
+- CI 至少检查：Python 编译、Markdown 链接、模板、secrets、skill contract、版本/tag 一致性、单元测试、安装脚本语法、commit message 和 diff whitespace。
 - 初始纯 docs main 提交时 workflow 尚未存在；不得宣称 CI 已配置或通过。
-- CI 实际结果以 GitHub Actions 平台为准，不把“成功”作为自指事实写回仓库。
+- CI 实际结果以 GitHub Actions 平台为准；本文和 workflow 不复制运行结果，时间点快照只可写 [PROJECT_STATUS](PROJECT_STATUS.md)。
 
 ## 2. 触发边界
 
@@ -15,6 +15,7 @@
 |---|---|
 | push 到 `main` | 主干质量核验 |
 | push 到 `feat/**` | 开发分支推送后的早期质量反馈 |
+| push 到 `v*` tag | release tag 与 `VERSION` 一致性验证；不代表自动发布 |
 | pull_request 目标 `main` | 合并前质量门禁 |
 | workflow_dispatch | 人工重跑/诊断 |
 
@@ -37,4 +38,4 @@ main 保护政策：
 
 ## 5. CD/发布
 
-本仓库暂无自动发布、release、tag、部署或分发流水线。未来如增加，需要单独决策和授权。
+本仓库有版本/tag 一致性检查，但没有自动发布、自动 release、自动 tag、部署或分发流水线。`v*` tag 触发仅用于验证 tag 与 `VERSION` 一致；创建 tag/release 仍需用户当次明确授权。版本规则见 [VERSIONING](VERSIONING.md)。

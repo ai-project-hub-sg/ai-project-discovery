@@ -61,3 +61,48 @@
 - 批准证据：用户说“归档旧 project-discovery到本项目中，再agent中强调已归档，除回溯外，无需阅读，但是不要删除”。
 - 决策：旧技能复制到本仓库 `archive/project-discovery/` 作为冻结快照；正常任务不读取，除追溯旧行为外不引用；用户机器上的原目录不删除。
 - 影响：AGENTS 和 skill 文档都必须明确归档边界。
+
+## D-0008：main required approving review count 保持 0
+
+- 状态：approved
+- 日期：2026-12-03
+- 批准证据：用户说“保持0.目前项目没有别的贡献者”。
+- 决策：当前 main 保护不要求 GitHub Approve 数量；仍要求 PR、conversation resolution 和 `quality` check。若未来加入第二个有 write 权限的贡献者/身份，应重新评估是否改为 1。
+- 替代方案：required approving review count 改为 1；取消 PR 要求。
+- 影响：单贡献者项目不会因“PR 作者不能 approve 自己的 PR”而阻塞；人工审核责任由用户流程承担，不由 GitHub approval count 机器强制。
+
+## D-0009：技能交付包括远端仓库与本地技能库链接安装
+
+- 状态：approved
+- 日期：2026-12-03
+- 批准证据：用户回答“都需要”，并确认 PR 合并后需要真实安装和真实 agent 试用。
+- 决策：开发成果既推送到 GitHub 仓库，也在 PR 合并后链接安装到本地 `.agents`、Devin、Codex、Claude 四个技能库；真实安装使用 junction/symlink，不复制 skill 文件。
+- 替代方案：只交付远端仓库；只做本地安装；复制安装。
+- 影响：安装脚本必须幂等、不得擅自覆盖已有非链接目录；真实验收需区分“文件可读”和“宿主 runtime 已实际加载”。
+
+## D-0010：PR #1 使用 GitHub merge commit 合入
+
+- 状态：approved
+- 日期：2026-12-03
+- 批准证据：用户在 PR #1 审核后说“批准，执行吧”。
+- 决策：PR #1 通过 GitHub API 以 merge commit 合入 main；GitHub 侧 merge commit author 为 `ai-project-hub-sg <ai-project-hub@outlook.com>`，committer 为 `GitHub <noreply@github.com>`。该身份组合仅适用于用户明确批准的 GitHub PR merge commit，不扩展为本地普通提交身份。
+- 替代方案：squash merge、rebase merge、本地合并后推送。
+- 影响：Git 治理文档需要把该 merge commit 身份列入允许范围；直接 push main 仍禁止。
+
+## D-0011：采用 VERSIONING 与 governance contract consumer 防止治理遗漏
+
+- 状态：proposed
+- 日期：2026-12-03（2026-12-05 按用户指示修正设计）
+- 批准证据：用户指出 ai- 系列已有版本管理约束，并追问“不仅仅是要补齐……新项目会遇到与我们现在一样的问题吗？要如何避免呢？”；随后明确指出硬编码治理清单缺乏扩展性，并指示“修正cr-0001和d-0011”“按推荐实现”。具体实现待 PR 审核后转为 approved/rejected。
+- 决策：本仓库采用根 `VERSION` 作为当前开发目标版本权威，`pyproject.toml` version 只作镜像并由机器检查一致；新增 `docs/VERSIONING.md`、`CHANGELOG.md` 和 `tools/check_version.py`。同时把 `ai-project-discovery` 的治理覆盖设计修正为 `agents-md-authoring/governance-contract.json` consumer：逐项动态枚举 contract items，使用 reference evaluator、coverage artifact、canonical hash/version 校验和 fail-closed 语义；删除静态硬编码治理清单模板，不复制第二份治理权威。
+- 替代方案：只在本仓库补版本文件，不改 skill；继续维护 hardcoded 治理覆盖矩阵；复制 `agents-md-authoring` 全部治理模板进本 skill；vendored contract/evaluator 作为 fallback；暂不建立版本管理。
+- 影响：公开、分发、安装、库/CLI/skill 或长期维护的新项目不得静默省略版本治理；`agents-md-authoring` MINOR 新增治理项/谓词应自动进入枚举；companion 缺失、歧义、不兼容、hash/version drift、unknown 或 missing 未豁免时不得声称治理生成完成。该变化不改变许可证，不授权自动 release/tag/CD。
+
+## D-0012：runtime link 锚定主 main 工作树
+
+- 状态：approved
+- 日期：2026-12-05
+- 批准证据：用户在 consumer 实施授权中明确选择“link到main”，并同意按推荐重组 worktree/runtime。
+- 决策：本项目的 runtime link 指向唯一主 `main` 工作树中的 `skill/ai-project-discovery`；主工作树保持 checkout `main` 并在远端 merge 后同步；feature/fix 开发使用独立 worktree。若未来需要固定版本，应使用 copy 安装并手动管理更新/回滚，不得用 detached/frozen worktree 加 link 模拟 copy。
+- 替代方案：继续 detached/frozen main worktree；copy 安装；直接 link 到开发工作区。
+- 影响：已按授权把四个本地 runtime junction 重指到主 `main` 工作树、创建 feature 独立 worktree 并移除 obsolete detached worktree；merge 后同步本地 main 成为必要 closeout 步骤；runtime link 目标变更仍需当次明确授权。
