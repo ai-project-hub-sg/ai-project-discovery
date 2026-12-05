@@ -4,6 +4,9 @@
 #   .\install.ps1 -Force             # replace old copies or incorrect links
 #   .\install.ps1 -Uninstall         # remove links (real directory copies are not deleted without -Force)
 #   .\install.ps1 -TargetRoot <dir>  # custom skill root; repeatable
+#
+# Default runtime installs must run from a checkout of branch main.
+# Set AI_PROJECT_DISCOVERY_ALLOW_NON_MAIN_SOURCE=1 only for explicit tests/exceptions.
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [switch]$Uninstall,
@@ -19,6 +22,24 @@ $skillSrc = Join-Path $project "skill\$skillName"
 if (-not (Test-Path (Join-Path $skillSrc 'SKILL.md'))) {
     throw "Missing skill definition: $skillSrc\SKILL.md"
 }
+
+function Assert-MainLinkSource {
+    if ($Uninstall -or $TargetRoot.Count -gt 0) { return }
+    if ($env:AI_PROJECT_DISCOVERY_ALLOW_NON_MAIN_SOURCE -eq '1') {
+        Write-Warning 'non-main install source explicitly allowed by environment override'
+        return
+    }
+    $git = Get-Command git -ErrorAction SilentlyContinue
+    if (-not $git) { return }
+    $inside = (& git -C $project rev-parse --is-inside-work-tree 2>$null | Select-Object -First 1)
+    if ($LASTEXITCODE -ne 0 -or $inside -ne 'true') { return }
+    $branch = (& git -C $project rev-parse --abbrev-ref HEAD 2>$null | Select-Object -First 1)
+    if ($branch -ne 'main') {
+        throw "Default runtime link source must be the primary checkout of branch main (current: $branch). Use the main worktree, choose copy installation for fixed versions, or set AI_PROJECT_DISCOVERY_ALLOW_NON_MAIN_SOURCE=1 for an explicit test/exception."
+    }
+}
+
+Assert-MainLinkSource
 
 $defaultRoots = @(
     "$env:USERPROFILE\.agents\skills",

@@ -6,12 +6,12 @@
 
 | 字段 | 值 |
 |---|---|
-| 快照时间 | 2026-12-03 |
-| 阶段 | Phase 6：版本治理与新项目防遗漏机制提案 |
-| 状态 | PR #1 已合入 `main`；main quality CI 通过；skill 已链接安装到四个本地技能库；Devin 侧真实加载/调用验证通过；版本治理和治理覆盖矩阵提案已在本地分支实现，等待用户审核 |
-| 当前分支/远端 | `main` 已合并到 `63450931ca653730a24d5ab84dc2779375dfa745`；`feat/versioning-governance` 是本地状态/版本治理更新分支，尚未推送 |
-| 允许修改范围 | 状态、决策、CR、版本治理、CI tag 检查、companion contract、发现模板和相关测试；不改变许可证、归档边界或真实技能库安装状态 |
-| 下一门 | 用户审核 CR-0001/D-0011 与状态更新分支；批准后才可 push/PR/合并 |
+| 快照时间 | 2026-12-05 |
+| 阶段 | Phase 6：版本治理与 governance contract consumer 提案实施完成，等待用户审核 |
+| 状态 | PR #1 已合入 `main` 且 main quality CI 曾通过；runtime link 已改为锚定主 `main` 工作树；feature 开发已移到独立 worktree；CR-0001/D-0011 已修正为 contract consumer 设计并在本地分支实施，尚未 push/PR/合并 |
+| 当前分支/远端 | `main` 本地/远端曾因 PR #1 到 `63450931ca653730a24d5ab84dc2779375dfa745`；`feat/versioning-governance` 是本地实施分支，尚未推送 |
+| 允许修改范围 | 状态、决策、CR、版本治理、CI tag 检查、contract consumer helper/references/templates/tests、安装源 fail-closed 防护；不改变许可证、归档边界或 AGENTS 约束区 |
+| 下一门 | 用户审核 CR-0001/D-0011/D-0012 与本地实施结果；批准后才可 push/PR/合并 |
 
 ## 用户已批准/补充的实施输入
 
@@ -25,13 +25,14 @@
 - “提交/安装到技能仓库”包括 GitHub 仓库交付和本地技能库链接安装；PR 合并后需要真实安装和真实 agent 试用。
 - 用户审核 PR #1 后明确批准：“批准，执行吧”。
 - 用户指出 ai- 系列已有版本管理约束，并要求不仅补齐本仓库，还要避免新项目重复遇到同样问题。
+- 用户指出硬编码治理清单缺乏扩展性，要求 consumer 协议化；在阅读 `agents-md-authoring` 新迭代后明确指示：`1.link到main 2.修正cr-0001和d-0011 3.按推荐实现 4.同意`。
 
 ## 远端配置事实
 
 | 项目 | 已核验事实 | 时间 | 证据/限制 |
 |---|---|---|---|
-| main 初始提交 | `eb1cc901ac09b7946c1c4ddc23e3eea0c14792a7` 已推送到 `origin/main` | 2026-12-03 | `git ls-remote origin refs/heads/main` 曾返回同一 commit；现已被 merge commit 前进 |
-| PR #1 | 已通过 GitHub API 合并；merge commit 为 `63450931ca653730a24d5ab84dc2779375dfa745` | 2026-12-03 | API 返回 `merged=true`；本地 `main` 已 fast-forward 到同一 commit |
+| main 初始提交 | `eb1cc901ac09b7946c1c4ddc23e3eea0c14792a7` 曾推送到 `origin/main` | 2026-12-03 | `git ls-remote origin refs/heads/main` 曾返回同一 commit；现已被 merge commit 前进 |
+| PR #1 | 已通过 GitHub API 合并；merge commit 为 `63450931ca653730a24d5ab84dc2779375dfa745` | 2026-12-03 | API 返回 `merged=true`；本地 `main` 曾 fast-forward 到同一 commit |
 | main 保护 | 要求 PR；`required_approving_review_count=0`；dismiss stale reviews；enforce admins；禁止 force push/delete；要求 conversation resolution；required check 为 `quality` 且 strict | 2026-12-03 | GitHub API GET `/branches/main/protection` 返回 200；token 未输出 |
 | main CI | quality run `47026897693` 在 merge commit `63450931ca653730a24d5ab84dc2779375dfa745` 上成功 | 2026-12-03 | GitHub Actions API 返回 `status=completed`、`conclusion=success` |
 
@@ -39,28 +40,29 @@
 
 | 时间 | 命令/检查 | 结果 | 限制 |
 |---|---|---|---|
-| 2026-12-03 | `uv sync` | 通过；CPython 3.11.18，安装 `pyyaml==6.0.2` | 本地 uv 环境，不影响全局 Python |
-| 2026-12-03 | `uv run python tools/verify.py` | 通过 | 覆盖必需文件、Python 编译、Markdown 链接、secrets、skill contract、模板、许可证、归档、authority registry、workflow、uv lock、版本、bash/PowerShell 语法 |
-| 2026-12-03 | `uv run python -m unittest discover -s tests -v` | 通过：45 tests | 覆盖 agency 工具、commit message、安装 smoke、skill contract、模板、治理覆盖模板、版本/tag/pyproject 一致性 |
 | 2026-12-03 | PR #1 quality run `47026649056` | 通过 | 适用于 PR head `2f4f7db966a8a437d233dee826f8bbca9a4a663e` |
 | 2026-12-03 | main quality run `47026897693` | 通过 | 适用于 merge commit `63450931ca653730a24d5ab84dc2779375dfa745` |
-| 2026-12-03 | `install.ps1` 真实安装 | 通过；四个目标均创建 junction | 目标为 `.agents`、Devin、Codex、Claude 技能库；未复制 skill 文件 |
-| 2026-12-03 | `install.ps1` 第二次运行 | 通过；四个目标均为 `already linked` | 验证幂等性 |
-| 2026-12-03 | 安装内容验收脚本 | 通过：4 个技能库中的 `SKILL.md` 与仓库源文件一致，references/templates/script 可读 | 不证明 Codex/Claude runtime 已实际加载 |
-| 2026-12-03 | Devin 真实 skill 调用 | 通过：available skills 出现并成功调用 `ai-project-discovery`；来源为 `AppData\Roaming\devin\skills\ai-project-discovery\SKILL.md` | 只证明当前 Devin agent 真实加载/调用；不代表其他宿主 runtime 已启动验证 |
-| 2026-12-03 | agency-agents 可选工具 `--help` | 通过 | 未安装 agency-agents roles，未联网拉取上游 |
+| 2026-12-03 | `install.ps1` 真实安装与二次运行 | 通过；四个目标均创建 junction，二次运行为 `already linked` | 当时安装语义仍指向开发工作区；该历史观察已被 2026-12-05 runtime 纠正取代 |
+| 2026-12-03 | Devin 真实 skill 调用 | 通过：available skills 出现并成功调用 `ai-project-discovery` | 只证明当次 Devin agent 真实加载/调用；不代表其他宿主 runtime 已启动验证 |
+| 2026-12-05 | worktree/runtime 重组 | 通过：主工作树 checkout `main`；feature 在独立 worktree；四个 runtime junction 重指主 `main` 工作树；obsolete detached worktree clean 后移除 | 这是当次现场观察；runtime 当前状态以后仍需现场查询，不写绝对路径 |
+| 2026-12-05 | `uv run python tools/verify.py` | 通过 | 覆盖必需文件、Python 编译、Markdown 链接、secrets、skill contract、模板、许可证、归档、authority registry、workflow、uv lock、版本、bash/PowerShell 语法 |
+| 2026-12-05 | `uv run python -m unittest discover -s tests -v` | 通过：57 tests | 覆盖 agency 工具、commit message、安装 smoke、非 main 安装源 fail-closed、skill contract、模板、governance consumer fixture、版本/tag/pyproject 一致性 |
+| 2026-12-05 | real companion smoke：`init-facts`、`evaluate`、`init-coverage`、`validate-coverage`、`render-coverage` | 通过：contract 1.3.0、13 个 predicates、14 个 items、coverage validator 通过、Markdown 渲染成功 | 使用本机当前 `agents-md-authoring` runtime 只读调用；不代表目标项目已完成证据审核；canonical hash 为 `d5ebfaba5d352e7f078c0b2532fed55323cf47b3a7f21aed93a16ad959e622d2` |
+| 2026-12-05 | 非 main checkout 默认安装防护手工复现 | 通过：feature checkout 上 `bash install.sh` 未触碰默认 runtime，exit 1 并提示必须从 main 安装 | 同一行为已由 bash 与 PowerShell 自动化测试覆盖；手工复现只验证 bash 路径 |
 
-## 版本管理现状
+## 版本与 consumer 治理现状
 
-`main` 当前只有 `pyproject.toml` 中的开发版字段 `0.1.0-dev`，没有完整版本管理。本地 `feat/versioning-governance` 分支已按 CR-0001/D-0011 提案补齐：根 `VERSION` 为当前开发目标版本权威，`pyproject.toml` version 镜像它，`docs/VERSIONING.md` 定义 SemVer/tag/release 授权边界，`CHANGELOG.md` 记录变更，`tools/check_version.py` 和 CI/verify 做机器检查。该提案尚未推送、未 PR、未合并，不能视为 main 已建立版本管理。
+`main` 当前只有 `pyproject.toml` 中的开发版字段 `0.1.0-dev`，没有完整版本管理。本地 `feat/versioning-governance` 分支按 CR-0001/D-0011 提案补齐：根 `VERSION` 为当前开发目标版本权威，`pyproject.toml` version 镜像它，`docs/VERSIONING.md` 定义 SemVer/tag/release 授权边界，`CHANGELOG.md` 记录变更，`tools/check_version.py` 和 CI/verify 做机器检查。
+
+同一分支还把初版硬编码治理覆盖矩阵修正为 governance contract consumer：新增 `skill/ai-project-discovery/scripts/governance_contract.py`，动态定位 `agents-md-authoring/governance-contract.json`、生成 facts/coverage 骨架、调用 reference evaluator/validator、渲染 Markdown，并删除静态 `GOVERNANCE_COVERAGE.template.md`。该提案尚未推送、未 PR、未合并，不能视为 main 已建立这些机制。
 
 ## 未决事项
 
-1. CR-0001/D-0011 尚未经用户审核；版本治理和治理覆盖矩阵仍未合入 main。
+1. CR-0001/D-0011 尚未经用户最终审核；版本治理与 contract consumer 仍未合入 main。
 2. 远端 `feat/skill-foundation` 分支尚未删除；分支删除需要用户当次明确授权。
 3. Codex、Claude、`.agents` runtime 未实际启动验证；目前只验证安装结构、链接和文件内容。
 4. 旧 `project-discovery` 用户级原目录按要求保留；是否在未来禁用/改名/移除需要另行决策。
-5. 真实安装采用 junction 指向本仓库工作区；开发分支上的未合并 skill 改动会实时反映到已安装技能。是否需要稳定 main worktree/副本安装策略，需另行决策。
+5. 其他 ai- 系列技能的 runtime 安装源是否逐一整改，不属于本 CR 范围；如需处理应分别决策。
 
 ## 不适用项
 

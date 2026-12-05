@@ -18,7 +18,6 @@ class TemplateTests(unittest.TestCase):
             "PROJECT_STATUS.template.md",
             "DECISIONS.template.md",
             "STAGE_GATES.template.md",
-            "GOVERNANCE_COVERAGE.template.md",
             "WIREFRAMES.template.md",
             "DESIGN_SPEC.template.md",
             "PRODUCT_BASELINE.template.md",
@@ -56,10 +55,12 @@ class TemplateTests(unittest.TestCase):
         self.assertIn("何时重新启用", text)
         self.assertIn("Review Packet", text)
 
-    def test_governance_coverage_template_requires_versioning_decision(self) -> None:
-        text = (ASSETS / "GOVERNANCE_COVERAGE.template.md").read_text(encoding="utf-8")
-        for phrase in ("covered", "not applicable", "missing", "companion unavailable", "版本/tag/release/CHANGELOG", "默认不得省略"):
-            self.assertIn(phrase, text)
+    def test_static_governance_checklist_template_is_removed(self) -> None:
+        self.assertFalse((ASSETS / "GOVERNANCE_COVERAGE.template.md").exists())
+        skill_text = (ROOT / "skill" / "ai-project-discovery" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("docs/GOVERNANCE_COVERAGE.json", skill_text)
+        self.assertIn("逐项枚举当前 contract items", skill_text)
+        self.assertNotIn("Git 身份/署名/远端传输、commit 规范、分支/PR/CI", skill_text)
 
     def test_ui_templates_require_real_artifacts(self) -> None:
         wireframes = (ASSETS / "WIREFRAMES.template.md").read_text(encoding="utf-8")

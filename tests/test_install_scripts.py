@@ -67,6 +67,114 @@ class InstallScriptTests(unittest.TestCase):
             self.assertIn("skipping", result.stdout)
             self.assertEqual((target / "SKILL.md").read_text(encoding="utf-8"), "old copy\n")
 
+    def test_bash_default_install_fails_closed_from_non_main_git_checkout(self) -> None:
+        if not shutil.which("bash") or not shutil.which("git"):
+            self.skipTest("bash/git not available")
+        with tempfile.TemporaryDirectory(prefix="ai-project-discovery-main-guard-") as tmp:
+            base = Path(tmp)
+            project = base / "project"
+            skill = project / "skill" / NAME
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text("""---
+name: ai-project-discovery
+---
+""", encoding="utf-8")
+            shutil.copy2(ROOT / "install.sh", project / "install.sh")
+            init = subprocess.run(
+                ["git", "init", "-b", "feat/install-test"],
+                cwd=project,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+            )
+            self.assertEqual(init.returncode, 0, init.stdout)
+            env = os.environ.copy()
+            home = base / "home"
+            appdata = base / "appdata"
+            env.update({"HOME": str(home), "USERPROFILE": str(home), "APPDATA": str(appdata)})
+            blocked = subprocess.run(
+                ["bash", "install.sh"],
+                cwd=project,
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+            )
+            self.assertEqual(blocked.returncode, 1)
+            self.assertIn("must be the primary checkout of branch main", blocked.stdout)
+            self.assertFalse((home / ".agents" / "skills" / NAME).exists())
+
+            allowed_env = env.copy()
+            allowed_env["AI_PROJECT_DISCOVERY_ALLOW_NON_MAIN_SOURCE"] = "1"
+            allowed = subprocess.run(
+                ["bash", "install.sh"],
+                cwd=project,
+                env=allowed_env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+            )
+            self.assertEqual(allowed.returncode, 0, allowed.stdout)
+            self.assertIn("warning: non-main install source explicitly allowed", allowed.stdout)
+            self.assertTrue((home / ".agents" / "skills" / NAME / "SKILL.md").is_file())
+
+    def test_powershell_default_install_fails_closed_from_non_main_git_checkout(self) -> None:
+        shell = shutil.which("pwsh") or shutil.which("powershell")
+        if not shell or not shutil.which("git"):
+            self.skipTest("PowerShell/git not available")
+        with tempfile.TemporaryDirectory(prefix="ai-project-discovery-ps-main-guard-") as tmp:
+            base = Path(tmp)
+            project = base / "project"
+            skill = project / "skill" / NAME
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text("""---
+name: ai-project-discovery
+---
+""", encoding="utf-8")
+            shutil.copy2(ROOT / "install.ps1", project / "install.ps1")
+            init = subprocess.run(
+                ["git", "init", "-b", "feat/install-test"],
+                cwd=project,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+            )
+            self.assertEqual(init.returncode, 0, init.stdout)
+            env = os.environ.copy()
+            home = base / "home"
+            appdata = base / "appdata"
+            env.update({"HOME": str(home), "USERPROFILE": str(home), "APPDATA": str(appdata)})
+            command = [shell, "-NoProfile"]
+            if os.name == "nt":
+                command.extend(["-ExecutionPolicy", "Bypass"])
+            command.extend(["-File", str(project / "install.ps1")])
+            blocked = subprocess.run(
+                command,
+                cwd=project,
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+            )
+            self.assertNotEqual(blocked.returncode, 0, blocked.stdout)
+            self.assertIn("must be the primary checkout of branch main", blocked.stdout)
+            self.assertFalse((home / ".agents" / "skills" / NAME).exists())
+
     def test_bash_uninstall_removes_only_link_in_temp_root(self) -> None:
         if not shutil.which("bash"):
             self.skipTest("bash not available")

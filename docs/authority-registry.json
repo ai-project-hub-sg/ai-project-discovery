@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-03",
+  "updated": "2026-12-05",
   "facts": [
     {
       "key": "project-status",
@@ -66,6 +66,11 @@
       "key": "skill-behavior",
       "authority": "skill/ai-project-discovery/SKILL.md",
       "description": "ai-project-discovery skill 行为和触发边界"
+    },
+    {
+      "key": "governance-consumer-protocol",
+      "authority": "skill/ai-project-discovery/references/companion-skills.md",
+      "description": "governance contract consumer 定位、求值、coverage artifact 与 fail-closed 协议"
     },
     {
       "key": "legacy-archive",

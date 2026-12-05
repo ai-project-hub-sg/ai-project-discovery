@@ -55,6 +55,7 @@
 - 技术栈/持久化/前端复杂度判断。
 - Git/CI/分支/远端/身份事实和未知项。
 - 分发、安装、公开/私有、版本/tag/release/CHANGELOG 事实和未知项。
+- companion predicates 的事实输入：先用 `scripts/governance_contract.py init-facts` 按当前 contract 动态生成 facts 骨架，再把仓库证据、用户明确回答或 unknown/reason 填入；本节列出的主题只是发现提示，不是 predicate registry 的权威副本。
 - 需要人工决定的问题。
 - 不适用项及理由。
 

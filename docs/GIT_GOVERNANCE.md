@@ -40,6 +40,7 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 - 开发分支建议：`feat/skill-foundation`。
 - 合并方式：用户审核后通过 PR 与 CI 合入；PR #1 已按用户当次批准使用 GitHub merge commit。后续 merge/squash/rebase 细节仍需在对应 PR 时按用户授权执行。
 - 分支删除、强推、历史改写、release/tag 都需当次明确授权。
+- 本项目 runtime link 锚定唯一主 `main` 工作树；主工作树保持 checkout `main` 并在远端 merge 后及时 fast-forward。feature/fix 开发使用独立 worktree。若需要固定版本，使用 copy 安装并手动管理更新/回滚；不得用 detached/frozen worktree 加 link 模拟 copy。默认安装脚本在非 main checkout 上必须 fail closed；只有显式测试/例外环境变量或自定义 target root 才可绕过。
 
 ## push / merge / 发布授权边界
 
@@ -81,3 +82,4 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 | 2026-12-03 | 初始记录 | 用户要求按 PROJECT_PLAN 启动实现，并补充 git/凭据边界 |
 | 2026-12-03 | 配置 SSH origin、推送纯 docs main、设置 main 保护 | 用户明确授权先提交纯 docs main、设置保护并开分支开发；GitHub API 已核验保护规则 |
 | 2026-12-03 | 合并 PR #1 并记录 merge commit 身份 | 用户审核后明确批准“执行吧”；GitHub API 返回 merged=true，main quality CI 成功 |
+| 2026-12-05 | 确立 runtime link 锚定主 main 工作树与安装脚本 fail-closed 政策 | 用户明确选择“link到main”；D-0012 |

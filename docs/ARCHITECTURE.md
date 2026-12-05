@@ -9,7 +9,7 @@
 | 治理层 | `agents-md-authoring` | AGENTS 结构、稳定/易变分离、文档权威、Git/commit/身份/远端传输、版本/tag/release 治理、约束区 mutation、机器检查原则 |
 | 发现/编排层 | 本仓库 `ai-project-discovery` | 项目事实发现、项目类型判断、审核门选择、角色/委派编排、Review Packet 流程 |
 
-本仓库不复制治理层规则全文；只在 skill 中说明何时必须调用/遵循 companion skill，以及缺失 companion 时如何停止治理生成并报告。
+本仓库不复制治理层规则全文；它作为 governance contract consumer 读取 companion 的 `governance-contract.json`，逐项枚举治理项并在缺失、歧义、不兼容或 hash/version drift 时停止治理生成并报告。
 
 ## 2. 目标目录结构
 
@@ -31,7 +31,9 @@ ai-project-discovery/
 │   ├── SKILL.md
 │   ├── assets/
 │   ├── references/
-│   └── scripts/agency_agents.py
+│   └── scripts/
+│       ├── agency_agents.py
+│       └── governance_contract.py
 ├── tests/
 ├── tools/verify.py
 ├── tools/check_version.py
@@ -46,6 +48,7 @@ ai-project-discovery/
 - `assets/`：生成目标项目时使用的模板，不包含本仓库自身状态。
 - `references/`：发现方法、项目类型审核门、角色编排、companion contract、agency-agents 安全模型。
 - `scripts/agency_agents.py`：可选磁盘安装/检查工具，只证明磁盘文件状态，不证明运行时角色可调用。
+- `scripts/governance_contract.py`：governance contract consumer helper；定位 companion、生成 facts/coverage 骨架、调用 reference evaluator/validator 并渲染 Markdown，不内置治理项清单。
 - `tests/`：单元测试和契约测试，使用临时目录，不触碰真实技能库。
 - `tools/verify.py`：本仓库统一验证入口。
 - `VERSION`、`pyproject.toml` version、`tools/check_version.py`：版本单一权威、镜像元数据和一致性机器检查。

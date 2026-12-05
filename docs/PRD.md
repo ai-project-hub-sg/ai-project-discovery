@@ -14,7 +14,7 @@
 - 产出可复用 skill `ai-project-discovery`。
 - 将原 `project-discovery` 的发现有价值内容迁移到新架构。
 - 遵循 `agents-md-authoring`，避免复制第二套治理真相。
-- 通过治理覆盖矩阵防止新项目静默遗漏版本/tag/release、Git、CI、secrets 等关键治理项。
+- 通过 governance contract consumer 机制逐项枚举 companion 治理项，防止新项目静默遗漏版本/tag/release、Git、CI、secrets 等关键治理项。
 - 用机器验证减少模板占位符、坏链接、秘密泄漏、版本失步、脚本语法和安装行为问题。
 - 以仓库为唯一开发源头，支持链接安装到常见 agent skill 目录。
 
@@ -25,7 +25,7 @@
 1. 仓库骨架与自我治理文档。
 2. `skill/ai-project-discovery/SKILL.md` 重写。
 3. 项目类型到审核门映射。
-4. companion skill contract 与治理覆盖矩阵。
+4. companion governance contract consumer、coverage artifact 与动态渲染审核摘要。
 5. 生成目标项目所需模板与 references，包括分发/版本事实发现要求。
 6. 可选 `agency_agents.py` 工具加固：固定上游 commit、显式浮动例外、来源记录。
 7. `install.ps1` / `install.sh` 链接安装。
@@ -59,6 +59,6 @@
 - 生成的项目骨架不把阶段/验证结果写进 AGENTS，而使用 `docs/PROJECT_STATUS.md` 与 `docs/DECISIONS.md`。
 - `agency_agents.py` 默认拒绝 floating upstream，除非显式授权参数。
 - secrets 扫描通过。
-- 首次建项/工作流改版输出治理覆盖矩阵；公开、分发、安装、库/CLI/skill 或长期维护项目不得静默省略版本/tag/release/CHANGELOG 治理。
+- 首次建项/工作流改版输出逐项枚举 contract items 的 `GOVERNANCE_COVERAGE.json`；公开、分发、安装、库/CLI/skill 或长期维护项目不得静默省略版本/tag/release/CHANGELOG 治理。
 - 本仓库 `VERSION` 合法且与 `pyproject.toml` version 一致；release tag 检查禁止 `-dev` tag。
 - CI workflow 存在且在远端实际运行前不宣称 CI 通过。

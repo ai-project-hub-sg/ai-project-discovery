@@ -49,7 +49,6 @@ REQUIRED_SKILL_FILES = [
     "assets/PROJECT_STATUS.template.md",
     "assets/DECISIONS.template.md",
     "assets/STAGE_GATES.template.md",
-    "assets/GOVERNANCE_COVERAGE.template.md",
     "assets/WIREFRAMES.template.md",
     "assets/DESIGN_SPEC.template.md",
     "assets/PRODUCT_BASELINE.template.md",
@@ -61,6 +60,7 @@ REQUIRED_SKILL_FILES = [
     "references/companion-skills.md",
     "references/agency-agents-security.md",
     "scripts/agency_agents.py",
+    "scripts/governance_contract.py",
 ]
 
 SECRET_PATTERNS = [

@@ -70,7 +70,8 @@ description: 根据 README、Git、代码和用户目标发现项目事实，判
 | `docs/PROJECT_STATUS.md` | [PROJECT_STATUS.template](assets/PROJECT_STATUS.template.md) | 阶段、验证快照、批准状态、未决事项 |
 | `docs/DECISIONS.md` | [DECISIONS.template](assets/DECISIONS.template.md) | 决策、批准证据、替代方案 |
 | `docs/STAGE_GATES.md` | [STAGE_GATES.template](assets/STAGE_GATES.template.md) | 项目类型对应审核门、裁剪理由、进入条件 |
-| `docs/GOVERNANCE_COVERAGE.md` | [GOVERNANCE_COVERAGE.template](assets/GOVERNANCE_COVERAGE.template.md) | companion 治理覆盖状态、缺口、裁剪理由（首次建项/工作流改版） |
+| `docs/GOVERNANCE_COVERAGE.json` | `scripts/governance_contract.py init-coverage` 动态生成 | machine-readable companion 治理覆盖 artifact、逐项证据、裁剪/豁免状态（首次建项/工作流改版） |
+| `docs/GOVERNANCE_COVERAGE.md` | `scripts/governance_contract.py render-coverage` 动态渲染 | 面向人工审核的治理覆盖摘要；不得手工维护成第二份清单 |
 | `docs/WIREFRAMES.md` | [WIREFRAMES.template](assets/WIREFRAMES.template.md) | 产品 UI 低保真页面/跳转/状态索引（条件适用） |
 | `docs/DESIGN_SPEC.md` | [DESIGN_SPEC.template](assets/DESIGN_SPEC.template.md) | 产品 UI 高保真视觉规格（条件适用） |
 | `docs/PRODUCT_BASELINE.md` | [PRODUCT_BASELINE.template](assets/PRODUCT_BASELINE.template.md) | 可点击 Demo 与产品基线（条件适用） |
@@ -79,13 +80,15 @@ description: 根据 README、Git、代码和用户目标发现项目事实，判
 
 这些模板只覆盖发现/编排层。根 `AGENTS.md`、Git 治理、commit 规范、信息权威 registry 和机器检查模板由 `agents-md-authoring` 提供或审计；不要从本 skill 复制第二套。
 
-### 5. 治理覆盖核对（首次建项/工作流改版强制）
+### 5. 治理契约 consumer 核对（首次建项/工作流改版强制）
 
-治理生成完成前，必须按 [companion-skills](references/companion-skills.md) 的覆盖矩阵逐项核对，不能只写“已遵循 `agents-md-authoring`”。每项至少标记为 `covered`、`not applicable`、`missing` 或 `companion unavailable`，并给出证据路径或裁剪理由。
+治理生成完成前，必须按 [companion-skills](references/companion-skills.md) 的 consumer 流程读取 `agents-md-authoring/governance-contract.json`，逐项枚举当前 contract items。不得在本 skill、模板或目标项目中硬编码第二份治理项清单；contract MINOR 新增项必须无需修改本 skill 即进入覆盖 artifact。
 
-核对项至少包括：Git 身份/署名/远端传输、commit 规范、分支/PR/CI、信息权威、secrets、许可证/分发、版本/tag/release/changelog、安装或部署边界。对公开、分发、安装、库/CLI/skill 或预期长期维护的项目，版本治理默认不得省略；确要裁剪时必须写明理由、何时重新启用，并由用户批准。
+标准产物是 `docs/GOVERNANCE_COVERAGE.json`（machine-readable artifact）和由它渲染的 `docs/GOVERNANCE_COVERAGE.md`（人类审核摘要）。使用 `scripts/governance_contract.py` 完成 companion 定位、facts 骨架生成、reference evaluator 求值、coverage 校验和 Markdown 渲染。Markdown 摘要不得手工维护成另一份权威清单。
 
-如果 companion 缺失、版本未知或覆盖矩阵存在 `missing`，不得把治理生成声称为完成；必须在 Review Packet 中列出缺口并停在人工门。
+每个 contract item 必须恰好出现一次。`not_applicable` 只能表示 `applies_when` 客观为 false；适用但暂缓必须标记 `waived` 并记录用户批准证据；未知事实必须保持 `unknown`，不得当成 false。项目特有扩展只能放入 `project_specific_extensions`。
+
+如果 companion 缺失或歧义、contract/version/hash 不兼容、存在影响判断的 unknown，或适用项仍 `missing` 且未获豁免，不得把治理生成声称为完成；必须在 Review Packet 中列出缺口并停在人工门。
 
 ### 6. 阶段推进与人工审核
 
