@@ -12,6 +12,7 @@
 | 测试策略 | [TEST_PLAN](TEST_PLAN.md) | PROJECT_STATUS 只写实际执行快照 |
 | Git 身份、署名、远端传输、分支保护政策 | [GIT_GOVERNANCE](GIT_GOVERNANCE.md) | AGENTS 只放必须立即看到的摘要 |
 | 允许身份名单（roster）实例数据 | authority-registry 的 `identity-roster` 条目 | 其他文档只引用逻辑条目，不复制 roster 路径或条目取值 |
+| 多分支并行治理政策、active 分支写入边界、integration queue | [BRANCHING](BRANCHING.md) + `docs/branch-ownership.json` + [PROJECT_STATUS](PROJECT_STATUS.md)「集成队列」 | 其他文档只链接或引用，不复制实时顺序或 ownership 表 |
 | commit message 规范 | [COMMIT_MESSAGES](COMMIT_MESSAGES.md) | 不在多处复制正则或细则 |
 | CI 政策与触发边界 | [CI_CD](CI_CD.md) | workflow 是实际配置，不代表政策全文 |
 | 版本号、tag、release 流程 | [VERSIONING](VERSIONING.md) + 根目录 `VERSION` | `pyproject.toml` 只镜像 `VERSION`；CHANGELOG 只记录变更说明 |

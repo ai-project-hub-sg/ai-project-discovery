@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "branches": {
+    "{{FEATURE_BRANCH}}": {
+      "status": "active",
+      "write": [
+        "{{OWNED_PATH_GLOB}}"
+      ],
+      "notes": "{{BRANCH_PURPOSE}}"
+    }
+  },
+  "exceptions": [
+    {
+      "branch": "{{FEATURE_BRANCH}}",
+      "path": "docs/PROJECT_STATUS.md",
+      "reason": "{{EXCEPTION_REASON}}",
+      "remove_when": "{{EXCEPTION_REMOVE_WHEN}}"
+    }
+  ]
+}

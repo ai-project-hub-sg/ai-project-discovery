@@ -77,12 +77,14 @@ description: 根据 README、Git、代码和用户目标发现项目事实，判
 | `docs/PRODUCT_BASELINE.md` | [PRODUCT_BASELINE.template](assets/PRODUCT_BASELINE.template.md) | 可点击 Demo 与产品基线（条件适用） |
 | `docs/REVIEW_GUIDE.md` | [REVIEW_GUIDE.template](assets/REVIEW_GUIDE.template.md) | 面向人工审核者的可理解说明 |
 | `docs/changes/CR-<id>.md` | [CR.template](assets/CR.template.md) | 已批准基线的实质变化 |
+| `docs/BRANCHING.md` | [BRANCHING.template](assets/BRANCHING.template.md) | 多分支并行治理政策（仅在显式 opt-in 时生成） |
+| `docs/branch-ownership.json` | [branch-ownership.template](assets/branch-ownership.template.json) | active 分支写入 ownership registry（仅在显式 opt-in 时生成） |
 
-这些模板只覆盖发现/编排层。根 `AGENTS.md`、Git 治理、commit 规范、信息权威 registry 和机器检查模板由 `agents-md-authoring` 提供或审计；不要从本 skill 复制第二套。
+这些模板只覆盖发现/编排层。根 `AGENTS.md`、Git 治理、commit 规范、信息权威 registry 和通用机器检查模板由 `agents-md-authoring` 提供或审计；不要从本 skill 复制第二套。多分支并行治理是本 skill 提供的可选编排能力：发现并行风险后必须按 [parallel-development-governance](references/parallel-development-governance.md) 询问用户 opt-in，不得默认启用，也不得把它伪装成 companion core/profile obligation。
 
 ### 5. 治理契约 consumer 核对（首次建项/工作流改版强制）
 
-治理生成完成前，必须按 [companion-skills](references/companion-skills.md) 的 consumer 流程读取 `agents-md-authoring/governance-contract.json`，逐项枚举当前 contract items。不得在本 skill、模板或目标项目中硬编码第二份治理项清单；contract MINOR 新增项必须无需修改本 skill 即进入覆盖 artifact。
+治理生成完成前，必须按 [companion-skills](references/companion-skills.md) 的 consumer 流程消费 `agents-md-authoring` 的治理契约 artifact（v1 `governance-contract.json` 或 v2 protocol `core.json`），逐项枚举当前 contract items / obligations。consumer 支持 MAJOR 1 与 2 双栈；protocol major 选择优先级与 v2 draft 成对输入要求见 companion-skills reference。不得在本 skill、模板或目标项目中硬编码第二份治理项清单；contract MINOR 新增项必须无需修改本 skill 即进入覆盖 artifact。
 
 标准产物是 `docs/GOVERNANCE_COVERAGE.json`（machine-readable artifact）和由它渲染的 `docs/GOVERNANCE_COVERAGE.md`（人类审核摘要）。使用 `scripts/governance_contract.py` 完成 companion 定位、facts 骨架生成、reference evaluator 求值、coverage 校验和 Markdown 渲染。Markdown 摘要不得手工维护成另一份权威清单。
 

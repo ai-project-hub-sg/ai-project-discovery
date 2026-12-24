@@ -23,6 +23,7 @@ class TemplateTests(unittest.TestCase):
             "PRODUCT_BASELINE.template.md",
             "REVIEW_GUIDE.template.md",
             "CR.template.md",
+            "BRANCHING.template.md",
         }
         self.assertEqual({path.name for path in ASSETS.glob("*.template.md")}, required)
 
@@ -70,6 +71,11 @@ class TemplateTests(unittest.TestCase):
         self.assertIn("不要用低保真或文字描述冒充高保真", design)
         self.assertIn("静态图不能冒充 Demo", baseline)
         self.assertIn("正常/空/加载/错误状态", baseline)
+
+    def test_branch_governance_template_requires_explicit_opt_in_and_live_gates(self) -> None:
+        text = (ASSETS / "BRANCHING.template.md").read_text(encoding="utf-8")
+        for phrase in ("显式 opt-in", "integration queue", "open PR", "branch-ownership.json", "不得把未查询当作通过"):
+            self.assertIn(phrase, text)
 
     def test_no_new_agents_template_is_duplicated_here(self) -> None:
         self.assertFalse((ASSETS / "AGENTS.template.md").exists())
