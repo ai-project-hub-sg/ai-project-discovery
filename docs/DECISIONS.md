@@ -106,3 +106,46 @@
 - 决策：本项目的 runtime link 指向唯一主 `main` 工作树中的 `skill/ai-project-discovery`；主工作树保持 checkout `main` 并在远端 merge 后同步；feature/fix 开发使用独立 worktree。若未来需要固定版本，应使用 copy 安装并手动管理更新/回滚，不得用 detached/frozen worktree 加 link 模拟 copy。
 - 替代方案：继续 detached/frozen main worktree；copy 安装；直接 link 到开发工作区。
 - 影响：已按授权把四个本地 runtime junction 重指到主 `main` 工作树、创建 feature 独立 worktree 并移除 obsolete detached worktree；merge 后同步本地 main 成为必要 closeout 步骤；runtime link 目标变更仍需当次明确授权。
+
+## D-0014：allowed roster 单一权威位置与机器治理数据分层
+
+- 状态：approved
+- 日期：2026-12-15
+- 批准证据：用户当次指令「同意，执行」（含 `_meta`/数据行严格分离校验与两文档术语一致两条修正）；前置裁决链：Q1 修复方向排查后用户批准实施方案、路径与格式两轮确认。
+- 决策：allowed roster 单一权威位置定为 `governance/identity-roster.jsonl`（JSONL 格式 v1）；任何文档不复制 roster 条目取值，AGENTS.md 约束区仅以指针引用。机器可读 layer-4 治理数据与散文文档分层，`governance/` 为该类数据目录权威；`authority-registry.json` 同迁。roster mutation_policy 为「增删须用户当次确认，并记录于 docs/GIT_GOVERNANCE.md 变更日志」（原文与文件 `_meta`、GIT_GOVERNANCE 规格节三处一致）。schema 变更纪律：元字段或数据字段集任何变更须同次完成 `_meta.version` 递增、GIT_GOVERNANCE 变更日志记录、verify.py 校验同步。格式规格权威文本见 GIT_GOVERNANCE「allowed roster 单一权威位置与格式规格」节，本记录不复制。
+- 替代方案：roster 入 AGENTS.md 约束区外区域（layer-4 实例数据误入稳定规则层，且制造第二权威位置触发结构违规）；roster 留在 GIT_GOVERNANCE 散文表格（散文编辑污染、机器解析脆弱、下游 docs/ 站点生成场景有发布危害）；ad-hoc txt 行格式（自定义语法边角无规范兜底、spec 默认前缀全角冒号对确定性解析器是隐患）；`.config/`/`.agents/`/`.layer-4/` 目录（语义分别为工具配置/agent 工具配置/架构 taxonomy 泄漏，均错位）。
+- 影响：`governance/` 目录建立（identity-roster.jsonl + authority-registry.json）；verify.py 增 `check_identity_roster` 检查（检查脚本契约变化，随 commit 披露）；GIT_GOVERNANCE 身份表平台 merge 行改为引用；约束区身份约定块补 roster 指针行（约束区变更，commit 摘要显式声明）。本决策履行 contract v2 pilot profile `allowed-roster-governance` 义务；「消费侧机器 artifact 推荐默认位置+JSONL roster」作为 2c 实证反馈上游未决问题 1。
+
+## D-0017：roster 位置采用 registry 间接解析（零路径约束区）
+
+- 状态：approved
+- 日期：2026-12-24
+- 批准证据：用户在拆分审核门对「是否在 commit 前采纳 roster/authority-registry 设计 refinement？」明确选择「只做零路径」。
+- 决策：保留 D-0014 的 `governance/` 分层与 `authority-registry.json` 位置，不迁回 `docs/`；同时在 authority-registry 中新增 `identity-roster` 条目，作为 roster 具体路径的唯一机器可解析登记。AGENTS.md 约束区和 GIT_GOVERNANCE 规范节只承载行为规则与逻辑指针，不复制 roster 具体路径；agent 或未来机器执法机制必须经 registry 条目解析位置。历史决策、变更日志和 coverage 证据中的路径引用属于事实记录或证据定位，不作为规范值复制。因 registry 仍位于 `governance/`，v1 `info.single-authority` 的固定路径偏差继续显式披露，不伪造旧路径覆盖。
+- 替代方案：完整对齐上游 CR-0039 形态并把 authority-registry 迁回 `docs/`（可消除 v1 固定路径偏差，但会推翻 D-0014 已批准分层的一部分并扩大重做范围）；保持当前多路径复制（单事实多点维护，失步风险高）。
+- 影响：约束区身份约定块改为无具体机器路径措辞（约束区变更，commit 摘要显式声明）；`governance/authority-registry.json` 新增 `identity-roster` 条；GIT_GOVERNANCE 身份表与 roster 规范节改为逻辑指针；INFORMATION_AUTHORITY 登记 roster 实例数据归属；ARCHITECTURE 增补 `governance/` 实例数据层说明；`tools/verify.py` 改为经 registry 解析 roster 位置并强制 `identity-roster` 键存在（检查脚本契约变化，随 commit 披露）。
+
+## D-0018：author-drift-guard 集成后续独立 PR
+
+- 状态：approved
+- 日期：2026-12-24
+- 批准证据：用户在拆分审核门对「author-drift-guard conforming implementation 何时集成到 apd？」明确选择「后续独立PR」。
+- 决策：当前身份治理 PR 与 CR-0002/CR-0003 PR 不纳入 author-drift-guard 集成；`identity-drift-enforcement` 在 CR-0002 evidence 中继续诚实记 `missing`，缺口性质为 apd 尚未部署/启用 conforming implementation。当前两 PR 之后，另建独立 CR/PR 评估并实施 `author-drift-guard.json`、hook/payload 安装、coverage 更新与 confirmation event 落库路径；hook 安装属于本机部署动作，必须另行当次授权。
+- 替代方案：扩大当前身份治理 PR 立即集成（混入机器部署与新机制配置，扩大 review 面）；暂不决定且不承诺后续（缺口无限期悬空）。
+- 影响：CR-0002 validation record 的 incomplete 不是实现仓 conformance 缺失；author-drift-guard runtime skill 的存在不等于 apd 项目实例已有机器强制层。后续集成不得预授权 push、hook 安装、roster mutation 或 decision_log 写入。
+
+## D-0019：贡献者身份约束采用 strict device-local 表述
+
+- 状态：approved
+- 日期：2026-12-24
+- 批准证据：用户在 consumer-adoption 多源头冲突盘点后，对展示的当前行与 strict device-local 候选行明确选择「strict device-local」。
+- 决策：AGENTS 约束区身份行采用 strict device-local 表述：身份取值以 git config 现场查询为准；本机创作提交 author 应等于本机当前 git config 身份且与本机推送历史身份一致；roster 只是项目级合法性认可，不构成在本机使用许可、设备绑定或作者认证；不一致即暂停并询问。该 strict 要求是 apd 行为/流程层窄化；在 author-drift-guard hook/payload 集成前，不声称机器层已强制 strict device-local。
+- 多源头冲突盘点：
+  1. profile spec / upstream CR-0039：要求机制+指针、取值零硬编码；upstream 实例采用 device-local 严格红线。
+  2. author-drift-guard consumer-adoption（2026-12-24 runtime 指南）：推荐 baseline 约束不写取值/机器路径，明确 baseline mismatch 与 roster 非设备绑定；strict device-local 可作为项目行为层窄化，但不得冒充 hook 已机器强制。
+  3. apd D-0017 既有零路径行：无取值/路径硬编码，但“其他作者身份”未明确名单外、baseline 与 roster 内 wrong-device 三类边界。
+  4. apd GIT_GOVERNANCE 原有表：本地普通提交 author 应与 repo-local 生效身份一致，政策语义已偏 strict。
+  5. author-drift-guard legacy fallback：未安装 `author-drift-guard.json` 的项目只能用精确三枚举表达项目级 policy；strict device-local 行不是该 legacy 枚举措辞。由于 D-0018 已明确当前两 PR 不安装 hook/payload、不进入机器强制层，本 PR 不把它伪装成 legacy 机器可解析配置；后续集成 PR 必须在同次设计中处理 config 落位与 legacy/配置模式衔接。
+  裁决：采用 strict device-local，因为它最准确表达 apd 既有本地身份政策；同时把 machine/baseline enforcement 边界写入 GIT_GOVERNANCE，不把未来机制能力提前宣称。
+- 替代方案：保持 D-0017 零路径行（最小 churn 但语义不精确）；采用 consumer-adoption baseline（符合工具推荐但比 apd 本地身份政策弱）。
+- 影响：AGENTS 约束区身份行变更（约束区变更，commit 摘要显式声明）；GIT_GOVERNANCE 增 strict device-local 行为红线说明与变更日志。verify.py/roster schema 不变；本决策不集成 author-drift-guard、不安装 hook、不写 author-drift-guard.json、不修改 roster。
