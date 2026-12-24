@@ -1,0 +1,2 @@
+{"_meta": {"format": "identity-roster", "version": 1, "authority": "本文件是 allowed roster 单一权威位置", "mutation_policy": "增删须用户当次确认，并记录于 docs/GIT_GOVERNANCE.md 变更日志"}}
+{"name": "ai-project-hub-sg", "email": "ai-project-hub@outlook.com", "context": "平台 merge 场景", "added": "2026-12-15"}

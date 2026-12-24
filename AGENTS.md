@@ -8,7 +8,7 @@
 >
 > ⚠️ **贡献者身份约定**（Author Identity Policy）
 > 记录于 2026-12-03。
-> 约定：本地提交使用 `notebook <ai-project-hub@outlook.com>`；发现其他作者身份时暂停并询问。
+> 约定：本地提交身份机制为 repo-local git config；身份取值以 git config 现场查询为准，本文不复制取值。本机创作提交的作者应等于本机当前 git config 身份且与本机推送历史身份一致；允许身份名单是项目级合法性认可，不构成在本机使用的许可，其权威位置、变更流程和漂移确认记录见项目治理文档。发现与上述期望不一致的作者时暂停并询问。roster 合法性不构成设备绑定或作者认证。
 > 修改约定请直接编辑本行；详细记录、检查流程和变更日志见 [GIT_GOVERNANCE](docs/GIT_GOVERNANCE.md)。
 >
 > ⚠️ **远端传输约定**（Remote Transport Policy）
@@ -51,7 +51,7 @@
 | commit message 规范 | [COMMIT_MESSAGES](docs/COMMIT_MESSAGES.md) | 规范变化时更新 |
 | CI 触发、质量检查、checkout 例外与 CI/CD 边界 | [CI_CD](docs/CI_CD.md) | workflow 或政策变化时更新；实际运行结果不写回仓库 |
 | 版本号、tag、release 流程 | [VERSIONING](docs/VERSIONING.md)、`VERSION` | 版本政策变化时更新；当前验证/发布状态写 PROJECT_STATUS |
-| 信息权威来源与防止多点失步 | [INFORMATION_AUTHORITY](docs/INFORMATION_AUTHORITY.md)、`docs/authority-registry.json` | 新增事实类型或权威位置变化时同步更新 |
+| 信息权威来源与防止多点失步 | [INFORMATION_AUTHORITY](docs/INFORMATION_AUTHORITY.md)、`governance/authority-registry.json` | 新增事实类型或权威位置变化时同步更新 |
 | skill 使用说明与行为约束 | `skill/ai-project-discovery/SKILL.md` | skill 行为变化时更新 |
 | 生成目标项目用的模板 | `skill/ai-project-discovery/assets/` | 模板结构变化时更新 |
 | 发现方法、审核门、角色编排、companion contract 细节 | `skill/ai-project-discovery/references/` | 原则或经验变化时更新 |

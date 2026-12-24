@@ -27,6 +27,7 @@ ai-project-discovery/
 ├── .github/workflows/quality.yml
 ├── docs/
 │   └── changes/
+├── governance/
 ├── skill/ai-project-discovery/
 │   ├── SKILL.md
 │   ├── assets/
@@ -54,6 +55,7 @@ ai-project-discovery/
 - `VERSION`、`pyproject.toml` version、`tools/check_version.py`：版本单一权威、镜像元数据和一致性机器检查。
 - `archive/project-discovery/`：旧技能冻结归档，仅供回溯，不参与执行。
 - `docs/`：本仓库自身治理，不是生成目标项目的模板。
+- `governance/`：机器可读 layer-4 治理实例数据（例如 roster 与 authority registry）；不是散文政策权威，政策仍归 `docs/` 中对应文档。
 
 ## 4. 技术与依赖
 

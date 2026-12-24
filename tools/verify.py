@@ -14,6 +14,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXCLUDED_DIRS = {".git", ".venv", "tmp", ".tmp", "__pycache__", ".pytest_cache", ".ruff_cache"}
 
+GOVERNANCE_DIR = "governance"
+AUTHORITY_REGISTRY_PATH = f"{GOVERNANCE_DIR}/authority-registry.json"
+
 REQUIRED_FILES = [
     "AGENTS.md",
     "README.md",
@@ -37,7 +40,7 @@ REQUIRED_FILES = [
     "docs/CI_CD.md",
     "docs/VERSIONING.md",
     "docs/INFORMATION_AUTHORITY.md",
-    "docs/authority-registry.json",
+    AUTHORITY_REGISTRY_PATH,
     "skill/ai-project-discovery/SKILL.md",
     "skill/ai-project-discovery/scripts/agency_agents.py",
     "archive/README.md",
@@ -276,21 +279,123 @@ def check_scripts_and_lock() -> tuple[list[str], list[str]]:
     return errors, notes
 
 
-def check_authority_registry() -> list[str]:
-    errors = []
-    path = ROOT / "docs" / "authority-registry.json"
+def load_authority_registry() -> tuple[dict[str, object] | None, list[str]]:
+    path = ROOT / AUTHORITY_REGISTRY_PATH
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        return [f"invalid authority registry: {exc}"]
-    if data.get("version") != 1 or not isinstance(data.get("facts"), list):
-        return ["authority registry missing version=1 and facts list"]
+        return None, [f"invalid authority registry: {exc}"]
+    if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("facts"), list):
+        return None, ["authority registry missing version=1 and facts list"]
+    return data, []
+
+
+def authority_registry_value(data: dict[str, object], key: str) -> object | None:
+    for item in data.get("facts", []):
+        if isinstance(item, dict) and item.get("key") == key:
+            return item.get("authority")
+    return None
+
+
+def check_authority_registry() -> list[str]:
+    data, load_errors = load_authority_registry()
+    if load_errors:
+        return load_errors
+    errors = []
+    seen_keys = set()
     for item in data["facts"]:
         if not isinstance(item, dict) or not item.get("key") or not item.get("authority"):
             errors.append("authority registry fact missing key/authority")
             continue
-        if not (ROOT / item["authority"]).exists():
-            errors.append(f"authority target missing: {item['authority']}")
+        key = item["key"]
+        authority = item["authority"]
+        if key in seen_keys:
+            errors.append(f"authority registry duplicate key: {key}")
+        seen_keys.add(key)
+        if not isinstance(authority, str) or not (ROOT / authority).exists():
+            errors.append(f"authority target missing: {authority}")
+    if "identity-roster" not in seen_keys:
+        errors.append("authority registry missing identity-roster fact")
+    return errors
+
+
+ROSTER_META_REQUIRED = {"format": "identity-roster", "version": 1}
+ROSTER_META_KEYS = {"format", "version", "authority", "mutation_policy"}
+ROSTER_ENTRY_KEYS = {"name", "email", "context", "added"}
+ROSTER_ENTRY_REQUIRED = {"name", "email"}
+ROSTER_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+$")
+
+
+def check_identity_roster() -> list[str]:
+    errors = []
+    registry, registry_errors = load_authority_registry()
+    if registry_errors:
+        return [f"identity roster location unavailable: {error}" for error in registry_errors]
+    roster_location = authority_registry_value(registry, "identity-roster")
+    if not isinstance(roster_location, str) or not roster_location:
+        return ["authority registry missing identity-roster authority"]
+    roster_path = Path(roster_location)
+    if roster_path.is_absolute() or ".." in roster_path.parts:
+        return [f"identity roster authority is not a safe repo-relative path: {roster_location}"]
+    path = ROOT / roster_path
+    try:
+        raw_lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        return [f"identity roster unreadable: {exc}"]
+    while raw_lines and not raw_lines[-1].strip():
+        raw_lines.pop()
+    if not raw_lines:
+        return ["identity roster is empty"]
+    rows = []
+    for lineno, line in enumerate(raw_lines, start=1):
+        if not line.strip():
+            errors.append(f"identity roster line {lineno}: blank line not allowed")
+            continue
+        try:
+            rows.append((lineno, json.loads(line)))
+        except json.JSONDecodeError as exc:
+            errors.append(f"identity roster line {lineno}: invalid JSONL ({exc})")
+    if not rows:
+        return errors or ["identity roster has no parseable rows"]
+    first_lineno, first = rows[0]
+    if first_lineno != 1 or not isinstance(first, dict) or "_meta" not in first:
+        errors.append("identity roster line 1 must be the _meta record")
+    else:
+        meta = first["_meta"]
+        if not isinstance(meta, dict):
+            errors.append("identity roster _meta must be an object")
+        else:
+            for key, expected in ROSTER_META_REQUIRED.items():
+                if meta.get(key) != expected:
+                    errors.append(f"identity roster _meta.{key} must be {expected!r}")
+            for key in ("authority", "mutation_policy"):
+                if not meta.get(key):
+                    errors.append(f"identity roster _meta missing {key}")
+            unknown = set(meta) - ROSTER_META_KEYS
+            if unknown:
+                errors.append(f"identity roster _meta unknown keys: {sorted(unknown)}")
+    seen = set()
+    for lineno, row in rows[1:]:
+        if not isinstance(row, dict):
+            errors.append(f"identity roster line {lineno}: entry must be an object")
+            continue
+        if "_meta" in row:
+            errors.append(f"identity roster line {lineno}: _meta not allowed in data rows")
+            continue
+        missing = ROSTER_ENTRY_REQUIRED - set(row)
+        if missing:
+            errors.append(f"identity roster line {lineno}: missing required fields {sorted(missing)}")
+        unknown = set(row) - ROSTER_ENTRY_KEYS
+        if unknown:
+            errors.append(f"identity roster line {lineno}: unknown fields {sorted(unknown)}")
+        email = row.get("email")
+        if isinstance(email, str) and not ROSTER_EMAIL_RE.match(email):
+            errors.append(f"identity roster line {lineno}: malformed email")
+        pair = (row.get("name"), row.get("email"))
+        if None not in pair:
+            if pair in seen:
+                errors.append(f"identity roster line {lineno}: duplicate name+email entry")
+            seen.add(pair)
     return errors
 
 
@@ -340,6 +445,7 @@ def main() -> int:
         ("license consistency", check_license_consistency),
         ("archive boundary", check_archive_boundary),
         ("authority registry", check_authority_registry),
+        ("identity roster", check_identity_roster),
         ("workflow contract", check_workflow_contract),
     ]
     failed = False

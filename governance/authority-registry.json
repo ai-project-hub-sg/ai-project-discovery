@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-05",
+  "updated": "2026-12-24",
   "facts": [
     {
       "key": "project-status",
@@ -36,6 +36,11 @@
       "key": "git-governance",
       "authority": "docs/GIT_GOVERNANCE.md",
       "description": "Git 身份、署名、远端传输、分支保护"
+    },
+    {
+      "key": "identity-roster",
+      "authority": "governance/identity-roster.jsonl",
+      "description": "允许身份名单（author roster）实例数据"
     },
     {
       "key": "commit-messages",

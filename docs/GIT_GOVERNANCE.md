@@ -6,19 +6,40 @@
 
 | 场景 | 允许身份 | 处理方式 |
 |---|---|---|
-| 本地普通提交 | `notebook <ai-project-hub@outlook.com>` | 提交前检查 author/committer |
-| GitHub PR merge commit | author `ai-project-hub-sg <ai-project-hub@outlook.com>`；committer `GitHub <noreply@github.com>` | 仅限用户明确批准的 GitHub PR merge commit；不代表本地普通提交身份 |
+| 本地普通提交 | repo-local git config 生效取值（机制 2026-12-14 用户裁决；取值不复制于本文，以 `git config` 现场查询为准） | 提交前检查 author 与生效身份一致 |
+| GitHub PR merge commit | author 取值按 authority-registry 的 `identity-roster` 条目解析（roster 位置与取值均不复制于本文）；committer `GitHub <noreply@github.com>` | 仅限用户明确批准的 GitHub PR merge commit；不代表本地普通提交身份 |
 | 其他身份 | 无默认允许 | 暂停并询问用户 |
 
-用户要求“与其他 ai- 系列技能一样的 git 设置”。结合既有同组织仓库，本仓库解释为：GitHub 组织/账号侧使用 `ai-project-hub-sg`，SSH host alias 为 `github-ai`，本地提交作者为 `notebook <ai-project-hub@outlook.com>`。
+用户要求“与其他 ai- 系列技能一样的 git 设置”。结合既有同组织仓库，本仓库解释为：GitHub 组织/账号侧使用 `ai-project-hub-sg`，SSH host alias 为 `github-ai`，本地提交作者身份以 repo-local git config 生效取值为准（取值权威为 git config 本身，本文不复制）。
 
-本仓库不假设全局 git 身份正确。当前运行环境禁止修改 git config，因此提交时显式使用：
+本仓库身份机制：repo-local config（仓库级 `.git/config` 写入 `user.name`/`user.email`），2026-12-14 用户裁决授权写入，同时覆盖抹除一处既有未授权取值（处置留痕：数量为一，细节按防回泄规则不入库）。「不修改 git config」是 agent 运行环境通用约束（防止未经批准擅改机器状态），不是本仓库治理依据；本仓库写入 repo-local config 已经用户明确授权，与该约束不冲突。不得修改全局 git config。
 
-```bash
-git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
-```
+`git -c user.name=... -c user.email=...` 逐提交显式传入仅作为 repo-local 尚未写入环境的过渡操作，不是本仓库默认形态。
 
-不得修改全局 git config；也不把身份写入仓库本地 config，除非用户另行明确授权且运行环境允许。
+strict device-local 行为红线：本机创作提交的 author 应等于 repo-local git config 生效取值，并与本机推送历史身份保持一致；roster 只是项目级合法性认可，不构成在本机使用的许可，也不构成设备绑定或作者认证。任何不一致都暂停并询问；有意变更经确认留痕后可形成新的基线。该红线当前属于 agent/流程层窄化：apd 尚未安装 author-drift-guard hook/payload，机器层不声称已强制 strict device-local。
+
+### 漂移确认事件记录（事先声明）
+
+若发生身份漂移确认事件（push 前检查命中名单外作者、或与上次推送作者不一致需人为确认），确认结果必须记录到本文件**变更日志**表，格式：
+
+| 字段 | 要求 |
+|---|---|
+| 日期 | 确认发生日期 |
+| 变化 | `漂移确认：<处置>` ——处置用词闭集：`放行并留痕` / `加入 roster 后放行` / `统一改写后重推` / `本次不推` |
+| 原因/证据 | 确认理由与触发场景（哪个 push、什么命中） |
+
+防回泄约束：被抹除/拒绝的身份细节**不写入**任何入库内容——表中只写检出数量与处置结果；仅当处置为「加入 roster 后放行」时，该身份才可写入 roster 本身。事件未发生不代表义务豁免：本声明的存在即义务履行（事先义务）。
+
+### allowed roster（允许身份名单）单一权威位置与格式规格
+
+- 单一权威位置：以 authority-registry 的 `identity-roster` 条目登记为准；本文不复制该具体路径。任何文档（含本文件）不复制 roster 条目取值；引用以登记位置的现场内容为准。任何 agent 中介或未来机器执法机制必须解析该登记位置；该指针本身不证明执法机制已满足 profile conformance。
+- mutation_policy（与文件 `_meta` 原文一致）：增删须用户当次确认，并记录于 docs/GIT_GOVERNANCE.md 变更日志
+- 格式规格 v1：
+  - 首行必须是 `_meta` 记录：`format` 值为 `identity-roster`、`version` 值为 `1`、`authority`、`mutation_policy` 四键闭集，不得有未知键。
+  - 数据行字段闭集：`name`（必填）、`email`（必填）、`context`（可选）、`added`（可选）；未知字段为格式违规；数据行不得含 `_meta` 键；`name`+`email` 对不得重复。
+  - 每行一条合法 JSON（JSONL）；除文件末尾换行外不得有空行。
+- schema 变更纪律：元字段或数据字段集的任何变更必须同次完成三件事——`_meta.version` 递增、本文件变更日志记录、`tools/verify.py` 校验同步。
+- 机器校验：`tools/verify.py` 的 `check_identity_roster` 在每次 verify 时强制格式合规。
 
 ## AI 署名政策
 
@@ -83,3 +104,8 @@ git -c user.name=notebook -c user.email=ai-project-hub@outlook.com commit ...
 | 2026-12-03 | 配置 SSH origin、推送纯 docs main、设置 main 保护 | 用户明确授权先提交纯 docs main、设置保护并开分支开发；GitHub API 已核验保护规则 |
 | 2026-12-03 | 合并 PR #1 并记录 merge commit 身份 | 用户审核后明确批准“执行吧”；GitHub API 返回 merged=true，main quality CI 成功 |
 | 2026-12-05 | 确立 runtime link 锚定主 main 工作树与安装脚本 fail-closed 政策 | 用户明确选择“link到main”；D-0012 |
+| 2026-12-14 | 身份机制迁移为 repo-local config；约束区身份取值去除（去值）；覆盖抹除一处 repo-local 未授权取值 | 用户裁决 J3 修复方向并选择机制迁移选项（选项 2）；contract v2 pilot profile dogfooding 发现约束区结构违规后的修复；防回泄规则下未授权取值细节不入库 |
+| 2026-12-14 | 新增漂移确认事件记录事先声明（位置=本表，格式见作者身份政策节） | 用户裁决 Q2 选项 B；contract v2 pilot profile `drift-confirmation-recording` 义务（事先义务）履行 |
+| 2026-12-15 | 确立 allowed roster 单一权威位置 `governance/identity-roster.jsonl`（格式 v1）及 schema 变更纪律；身份表平台 merge 行改为引用；`authority-registry.json` 同迁 `governance/` | 用户裁决 Q1 修复方向并批准实施方案；contract v2 pilot profile `allowed-roster-governance` 义务履行；机器可读 layer-4 治理数据与散文文档分层 |
+| 2026-12-24 | roster 位置改为经 authority-registry 的 `identity-roster` 条目间接解析；约束区与本文件规范节不再复制具体路径 | 用户裁决“只做零路径”；D-0017；`authority-registry.json` 保持 `governance/` 位置不迁回 `docs/` |
+| 2026-12-24 | 约束区身份行改为 strict device-local 表述：取值零硬编码、roster 不构成本机使用许可、baseline 不一致暂停；明确当前为 agent/流程层窄化，不冒充机器强制 | 用户在多源头冲突盘点后选择 strict device-local；D-0019；对齐 author-drift-guard consumer-adoption 指南与 upstream CR-0039 方向 |
