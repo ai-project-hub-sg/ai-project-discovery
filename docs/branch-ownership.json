@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "branches": {
+    "feat/contract-v2-consumer": {
+      "status": "active",
+      "write": [
+        "skill/ai-project-discovery/**",
+        "tests/**",
+        "docs/changes/CR-0002.md",
+        "docs/changes/CR-0002-validation.md",
+        "docs/changes/CR-0003.md",
+        "docs/ARCHITECTURE.md",
+        "docs/PRD.md",
+        "docs/BRANCHING.md",
+        "docs/branch-ownership.json",
+        "CHANGELOG.md"
+      ],
+      "notes": "contract v2 consumer、CR-0002 validation record 与可选多分支治理能力建设；身份治理整改按 integration queue 拆分为先行 fix 线"
+    }
+  },
+  "exceptions": [
+    {
+      "branch": "feat/contract-v2-consumer",
+      "path": "docs/DECISIONS.md",
+      "reason": "D-0013、D-0015、D-0016 是本次 consumer 验收口径与多分支治理能力 opt-in 的决策记录",
+      "remove_when": "CR-0002 与 CR-0003 对应 PR 合并并完成 integration closeout"
+    },
+    {
+      "branch": "feat/contract-v2-consumer",
+      "path": "docs/PROJECT_STATUS.md",
+      "reason": "integration queue、验证快照和拆分收尾状态需要随本次能力落地更新",
+      "remove_when": "CR-0002 与 CR-0003 对应 PR 合并并完成 integration closeout"
+    },
+    {
+      "branch": "feat/contract-v2-consumer",
+      "path": "docs/INFORMATION_AUTHORITY.md",
+      "reason": "新增多分支治理事实权威索引；需在身份治理先行迁移后基于最新 main rebase 应用",
+      "remove_when": "CR-0003 对应 PR 合并"
+    },
+    {
+      "branch": "feat/contract-v2-consumer",
+      "path": "governance/authority-registry.json",
+      "reason": "新增多分支治理事实的机器可读权威索引；该路径由先行身份治理线迁移到 governance/ 后再 rebase 应用",
+      "remove_when": "CR-0003 对应 PR 合并"
+    },
+    {
+      "branch": "feat/contract-v2-consumer",
+      "path": "tools/verify.py",
+      "reason": "新增 branch ownership registry schema 验证；与先行身份治理线对 verify.py 的修改按 integration queue 顺序合并",
+      "remove_when": "CR-0003 对应 PR 合并"
+    }
+  ]
+}

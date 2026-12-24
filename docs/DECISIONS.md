@@ -107,6 +107,15 @@
 - 替代方案：继续 detached/frozen main worktree；copy 安装；直接 link 到开发工作区。
 - 影响：已按授权把四个本地 runtime junction 重指到主 `main` 工作树、创建 feature 独立 worktree 并移除 obsolete detached worktree；merge 后同步本地 main 成为必要 closeout 步骤；runtime link 目标变更仍需当次明确授权。
 
+## D-0013：contract v2 双栈消费（agents-md-authoring CR-0038 2c 验证对象）
+
+- 状态：approved
+- 日期：2026-12-14
+- 批准证据：用户当次指令「查看issue。实现需求」，远端 issue #4 即需求来源；后续用户裁决拆分、D-0015 验收口径并于 2026-12-24 明确授权 PR-B push/CI/merge 流程，构成设计取舍与证据充分性批准证据。
+- 决策：consumer 扩展为 protocol MAJOR `{1, 2}` 双栈，v1 路径行为字节级不变。v2 侧：按设计 §2.2 优先级链选择 protocol major（显式输入 > decision_log 申报+pin_ref > coverage pin > 默认 prefer-v2）；consumer 自实现协议原语（canonical hash、applies_when 三态、capability/mapping 优先级、分维度 completion 三态）并以 producer `test-vectors.json` 自检，最终 coverage 由 companion `validate_coverage.py` 独立重算交叉校验；draft 期 v2 消费仅限显式成对输入 artifact 路径与 skill-root，不从 artifact 位置反推、不探测 `contract-draft/`；profile opt-in 与 decision_log pin 证据由调用方申报，不发明解析器。同时最小调整 `test_skill_contract.py` 守卫 regex：豁免 `.json` 精确后缀（v2 协议强制文件名 `core.json` 是协议事实非治理项 id），属检查脚本契约变化，已在 CR-0002 披露。
+- 替代方案：等待 v2 activation 后再建设（违反 issue 证据清单顺序）；直接调用 producer evaluate.py 而不自实现原语（削弱交叉验证，且骨架生成/补全装配仍需原语）；vendored 复制 v2 artifact 进本仓（形成第二份治理权威，违反既有边界）。
+- 影响：`governance_contract.py` 扩展双栈分派与 v2 命令面；新增 `tests/test_governance_contract_v2.py` 与 test-vectors fixture；companion-skills reference 增加 v2 消费流程；证据清单（双栈对比、dogfooding）完成后向 ai-project-hub-sg/agents-md-authoring#57 或 issue #4 留言关联需当次授权。详细取舍见 `docs/changes/CR-0002.md`。
+
 ## D-0014：allowed roster 单一权威位置与机器治理数据分层
 
 - 状态：approved
@@ -115,6 +124,24 @@
 - 决策：allowed roster 单一权威位置定为 `governance/identity-roster.jsonl`（JSONL 格式 v1）；任何文档不复制 roster 条目取值，AGENTS.md 约束区仅以指针引用。机器可读 layer-4 治理数据与散文文档分层，`governance/` 为该类数据目录权威；`authority-registry.json` 同迁。roster mutation_policy 为「增删须用户当次确认，并记录于 docs/GIT_GOVERNANCE.md 变更日志」（原文与文件 `_meta`、GIT_GOVERNANCE 规格节三处一致）。schema 变更纪律：元字段或数据字段集任何变更须同次完成 `_meta.version` 递增、GIT_GOVERNANCE 变更日志记录、verify.py 校验同步。格式规格权威文本见 GIT_GOVERNANCE「allowed roster 单一权威位置与格式规格」节，本记录不复制。
 - 替代方案：roster 入 AGENTS.md 约束区外区域（layer-4 实例数据误入稳定规则层，且制造第二权威位置触发结构违规）；roster 留在 GIT_GOVERNANCE 散文表格（散文编辑污染、机器解析脆弱、下游 docs/ 站点生成场景有发布危害）；ad-hoc txt 行格式（自定义语法边角无规范兜底、spec 默认前缀全角冒号对确定性解析器是隐患）；`.config/`/`.agents/`/`.layer-4/` 目录（语义分别为工具配置/agent 工具配置/架构 taxonomy 泄漏，均错位）。
 - 影响：`governance/` 目录建立（identity-roster.jsonl + authority-registry.json）；verify.py 增 `check_identity_roster` 检查（检查脚本契约变化，随 commit 披露）；GIT_GOVERNANCE 身份表平台 merge 行改为引用；约束区身份约定块补 roster 指针行（约束区变更，commit 摘要显式声明）。本决策履行 contract v2 pilot profile `allowed-roster-governance` 义务；「消费侧机器 artifact 推荐默认位置+JSONL roster」作为 2c 实证反馈上游未决问题 1。
+
+## D-0015：CR-0002 现阶段验收口径采用 PR validation record + CI fixture tests
+
+- 状态：approved
+- 日期：2026-12-22
+- 批准证据：用户当次裁决「cr-0002验收口径先按推荐的PR validation record + CI fixture tests 先往下推，有问题再来改。这个可以备注一下」。
+- 决策：CR-0002 当前 2c consumer validation 证据采用固定 validation record + 现有 CI fixture/unit tests 口径：PR/CR 中必须记录 pinned upstream commit、core/profile/test-vector hash、执行命令、结果、终态和限制；现有 CI 负责防止 consumer 实现与入库 fixture 回归，不要求本轮新增 pinned upstream clone CI。若 PR 审核、上游反馈或后续事实表明该口径不足，再变更为更强的可复现 CI/artifact 方案。
+- 替代方案：本轮即增加 pinned upstream clone/workflow 独立复现；只写“本地通过”不给 hash/命令/限制；把 gitignored tmp 证据原样入库。
+- 影响：`docs/changes/CR-0002-validation.md` 成为本次 PR 审核证据入口；CI fixture tests 不声称独立复现真实上游 draft artifact；该决策不改变 upstream activation 标准，也不授权 issue 留言或关闭 issue #4。
+
+## D-0016：多分支并行治理作为 ai-project-discovery 的可选能力
+
+- 状态：approved
+- 日期：2026-12-22
+- 批准证据：用户当次裁决「多分支治理能力是本项目的能力，与上游无关。下游如果opt-in本项目。将可选获得多分支治理能力。需要**补 artifact，真正 covered**」。
+- 决策：多分支并行治理是 `ai-project-discovery` 自己提供的可选编排/实现能力，不等待上游 v2 core/profile 另行定义。下游项目只有在显式 opt-in 后获得该能力；启用后实例化 `docs/BRANCHING.md`、`docs/branch-ownership.json` 和 integration queue。`ai-project-discovery` 本仓采用同一 artifact 集，目标是把 v1 `branch.parallel-governance` 从 missing 修复为真实 covered。v2 core 未枚举该维度时，coverage 以 `apd.parallel-development-governance` 记录在 `project_specific_extensions`，不冒充 core/profile obligation。
+- 替代方案：把本仓 predicate 改判不适用；批准 waived；等待上游未来 profile；接受 v1 incomplete 到兼容窗口结束；复制 companion 整套通用 Git 治理权威进本 skill。
+- 影响：建立 CR-0003、`references/parallel-development-governance.md`、`BRANCHING.template.md`、`branch-ownership.template.json`、本仓 `docs/BRANCHING.md` 与 `docs/branch-ownership.json`，并在 PROJECT_STATUS 嵌入 integration queue。该能力是实现/编排层能力，不取代 companion contract 的通用 Git/身份/transport 治理，也不硬编码 contract item registry；两者冲突时必须暂停并走变更控制。`docs/branch-ownership.json` 作为跨项目 branch-check 接口 artifact 和 v1 兼容路径，是 D-0014 `governance/` 分层原则的显式例外；该例外仅限此 registry。
 
 ## D-0017：roster 位置采用 registry 间接解析（零路径约束区）
 

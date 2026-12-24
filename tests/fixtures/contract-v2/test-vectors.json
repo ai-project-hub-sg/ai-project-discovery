@@ -1,0 +1,288 @@
+{
+  "vector_version": "2.0.0",
+  "purpose": "agents-md-governance contract v2 跨语言协议测试向量；consumer 可用任意语言实现并按本文件核对协议原语。语义权威是 spec prose（references/governance-contract-v2.md）；本文件是协议数学的机器固定，不产生新语义。",
+  "hash_vectors": [
+    {
+      "id": "raw-bytes-utf8-lf",
+      "input_utf8": "{\"a\":1}\n",
+      "expected_sha256": "e346432021b04179518d9614f3560ccd71354a4ee101ddcb893d6959a9d6301c",
+      "note": "canonical hash = 原始字节 SHA-256（spec 第 6.2 节）"
+    },
+    {
+      "id": "raw-bytes-crlf-differs",
+      "input_utf8": "{\"a\":1}\r\n",
+      "expected_sha256": "34ca028eb53bbc3ba8f2391662e32c658b6aeb2fb3b47c583cb845c70e01f47e",
+      "note": "换行属 identity：CRLF 与 LF 产生不同 hash——不采用 canonical serialization"
+    },
+    {
+      "id": "raw-bytes-trailing-space-differs",
+      "input_utf8": "{\"a\":1} \n",
+      "expected_sha256": "d6eb36fcdd7e62a7a699c8fc04cd77ce508625169e100ad490a559361ec498af",
+      "note": "空白属 identity"
+    },
+    {
+      "id": "utf8-chinese",
+      "input_utf8": "中文\n",
+      "expected_sha256": "a20758305f24aa08fdd593d564de930e95c652027327bd291c5559db3d03f76c",
+      "note": "字节级 SHA-256，与编码语义无关"
+    }
+  ],
+  "tri_state_vectors": [
+    { "id": "leaf-true", "expression": "uses_git", "facts": { "uses_git": true }, "expected": "true" },
+    { "id": "leaf-false", "expression": "uses_git", "facts": { "uses_git": false }, "expected": "false" },
+    { "id": "leaf-missing-fact-is-unknown", "expression": "uses_git", "facts": {}, "expected": "unknown", "note": "无事实即 unknown——unknown 不得当 false" },
+    { "id": "leaf-unknown-literal", "expression": "uses_git", "facts": { "uses_git": "unknown" }, "expected": "unknown" },
+    { "id": "any-first-true", "expression": { "any": ["uses_git", "public_or_distributed"] }, "facts": { "uses_git": true, "public_or_distributed": false }, "expected": "true" },
+    { "id": "any-all-false", "expression": { "any": ["uses_git", "public_or_distributed"] }, "facts": { "uses_git": false, "public_or_distributed": false }, "expected": "false" },
+    { "id": "any-unknown-no-true", "expression": { "any": ["uses_git", "public_or_distributed"] }, "facts": { "uses_git": false }, "expected": "unknown" },
+    { "id": "all-both-true", "expression": { "all": ["uses_git", "public_or_distributed"] }, "facts": { "uses_git": true, "public_or_distributed": true }, "expected": "true" },
+    { "id": "all-false-dominates-unknown", "expression": { "all": ["uses_git", "public_or_distributed"] }, "facts": { "uses_git": false }, "expected": "false", "note": "all 中 false 优先于 unknown——false 即整体 false，无需求知其余" },
+    { "id": "all-unknown-no-false", "expression": { "all": ["uses_git", "public_or_distributed"] }, "facts": { "uses_git": true }, "expected": "unknown" },
+    { "id": "not-true", "expression": { "not": "uses_git" }, "facts": { "uses_git": true }, "expected": "false" },
+    { "id": "not-unknown", "expression": { "not": "uses_git" }, "facts": {}, "expected": "unknown" },
+    {
+      "id": "nested-mixed-true",
+      "expression": { "all": [{ "any": ["uses_git", "public_or_distributed"] }, { "not": "uses_agents_constraints" }] },
+      "facts": { "uses_git": true, "uses_agents_constraints": false },
+      "expected": "true"
+    },
+    {
+      "id": "nested-unknown-propagates",
+      "expression": { "all": [{ "any": ["uses_git", "public_or_distributed"] }, { "not": "uses_agents_constraints" }] },
+      "facts": { "uses_git": false, "uses_agents_constraints": false },
+      "expected": "unknown",
+      "note": "any(false, unknown)=unknown；not(false)=true；all(unknown, true)=unknown"
+    },
+    { "id": "unregistered-predicate-fail-closed", "expression": "no_such_predicate", "facts": {}, "expect_error": true, "note": "applies_when 引用未注册谓词必须 fail closed（spec 第 7.2 节），不得按 unknown 或 false 处理" }
+  ],
+  "slug_vectors": [
+    { "id": "core-obligation-section", "heading": "10.1 `core.agent-entry-document`", "expected_slug": "101-coreagent-entry-document", "note": "反引号剥离、点号去除、连字符保留——与 spec 第 10 节示例一致" },
+    { "id": "fullwidth-parens-removed", "heading": "4. obligations（manifest-ready）", "expected_slug": "4-obligationsmanifest-ready", "note": "全角括号属标点去除， hyphen 保留" },
+    { "id": "chinese-preserved", "heading": "权威边界", "expected_slug": "权威边界", "note": "非 ASCII 按字符保留" },
+    { "id": "slash-removed", "heading": "2.2 draft/active 状态表达与 consumer 发现协议", "expected_slug": "22-draftactive-状态表达与-consumer-发现协议", "note": "斜杠属标点去除" },
+    { "id": "colon-removed-underscore-kept", "heading": "6. `git-identity-governance:identity_drift_enforcement` conformance 条款", "expected_slug": "6-git-identity-governanceidentity_drift_enforcement-conformance-条款", "note": "冒号去除（命名空间直接相连）、下划线保留" }
+  ],
+  "mapping_resolution_vectors": [
+    {
+      "id": "core-default-when-nothing",
+      "capabilities": { "agent_entry_document": { "kind": "path", "default": "AGENTS.md", "overridable": true } },
+      "profile_defaults": {},
+      "project_mappings": {},
+      "expected": { "agent_entry_document": { "value": "AGENTS.md", "source": "core_default", "effective": true } }
+    },
+    {
+      "id": "profile-default-beats-core",
+      "capabilities": { "decision_log": { "kind": "path", "default": null, "overridable": true } },
+      "profile_defaults": { "decision_log": "docs/DECISIONS.md" },
+      "project_mappings": {},
+      "expected": { "decision_log": { "value": "docs/DECISIONS.md", "source": "profile_default", "effective": true } },
+      "note": "补全方向合法：profile 为 core 无默认的 capability 提供默认（spec 第 4.2 节）"
+    },
+    {
+      "id": "project-custom-beats-all",
+      "capabilities": { "agent_entry_document": { "kind": "path", "default": "AGENTS.md", "overridable": true } },
+      "profile_defaults": { "agent_entry_document": "docs/AGENTS.md" },
+      "project_mappings": { "agent_entry_document": { "value": "AGENTS.custom.md" } },
+      "expected": { "agent_entry_document": { "value": "AGENTS.custom.md", "source": "project_custom", "effective": true } }
+    },
+    {
+      "id": "no-default-unresolved",
+      "capabilities": { "decision_log": { "kind": "path", "default": null, "overridable": true } },
+      "profile_defaults": {},
+      "project_mappings": {},
+      "expected": { "decision_log": { "value": null, "source": null, "effective": false } },
+      "note": "decision_log 无 core 默认且未映射——没有决策记录机制本身即核心治理缺失"
+    },
+    {
+      "id": "any-of-array-passthrough",
+      "capabilities": { "license_file": { "kind": "path", "default": ["LICENSE", "COPYING"], "overridable": true } },
+      "profile_defaults": {},
+      "project_mappings": {},
+      "expected": { "license_file": { "value": ["LICENSE", "COPYING"], "source": "core_default", "effective": true } },
+      "note": "any_of 数组按序传递；存在性判定（取第一个存在目标）归 consumer 文件系统探测，不在本向量范围"
+    }
+  ],
+  "completion_vectors": [
+    {
+      "id": "all-covered-complete",
+      "rows": [
+        { "key": "core/a", "level": "core", "applicability": "applicable", "status": "covered" },
+        { "key": "core/b", "level": "conditional", "applicability": "applicable", "status": "covered" }
+      ],
+      "expected": "complete"
+    },
+    {
+      "id": "missing-core-incomplete",
+      "rows": [
+        { "key": "core/a", "level": "core", "applicability": "applicable", "status": "covered" },
+        { "key": "core/b", "level": "core", "applicability": "applicable", "status": "missing" }
+      ],
+      "expected": "incomplete"
+    },
+    {
+      "id": "missing-conditional-incomplete",
+      "rows": [
+        { "key": "core/a", "level": "conditional", "applicability": "applicable", "status": "missing" }
+      ],
+      "expected": "incomplete"
+    },
+    {
+      "id": "unknown-status-blocks",
+      "rows": [
+        { "key": "core/a", "level": "core", "applicability": "applicable", "status": "unknown" }
+      ],
+      "expected": "blocked",
+      "note": "unknown 阻塞 completion，fail-safe 继承 v1 诚实语义"
+    },
+    {
+      "id": "unknown-applicability-blocks",
+      "rows": [
+        { "key": "core/a", "level": "core", "applicability": "unknown", "status": "unknown" }
+      ],
+      "expected": "blocked"
+    },
+    {
+      "id": "recommended-missing-still-complete",
+      "rows": [
+        { "key": "core/a", "level": "core", "applicability": "applicable", "status": "covered" },
+        { "key": "core/r", "level": "recommended", "applicability": "applicable", "status": "missing" }
+      ],
+      "expected": "complete",
+      "note": "recommended 的 missing 不参与三态计算——继承 v1 缺失记录但不阻塞语义"
+    },
+    {
+      "id": "recommended-unknown-blocks",
+      "rows": [
+        { "key": "core/a", "level": "core", "applicability": "applicable", "status": "covered" },
+        { "key": "core/r", "level": "recommended", "applicability": "applicable", "status": "unknown" }
+      ],
+      "expected": "blocked",
+      "note": "recommended 的 unknown 仍阻塞——unknown 是诚实性问题而非严格度问题"
+    },
+    {
+      "id": "waived-valid-triple-complete",
+      "rows": [
+        { "key": "core/a", "level": "core", "applicability": "applicable", "status": "waived", "waiver": { "approved_by": "user", "evidence": "decision_log#x", "revisit_when": "next-release" } }
+      ],
+      "expected": "complete"
+    },
+    {
+      "id": "waived-invalid-triple-counts-missing",
+      "rows": [
+        { "key": "core/a", "level": "core", "applicability": "applicable", "status": "waived", "waiver": { "approved_by": "user" } }
+      ],
+      "expected": "incomplete",
+      "note": "waiver 三元组不全按 missing 计（spec 第 8.1 节）"
+    },
+    {
+      "id": "waived-no-waiver-object-counts-missing",
+      "rows": [
+        { "key": "core/a", "level": "core", "applicability": "applicable", "status": "waived" }
+      ],
+      "expected": "incomplete"
+    },
+    {
+      "id": "not-applicable-ignored",
+      "rows": [
+        { "key": "core/a", "level": "core", "applicability": "applicable", "status": "covered" },
+        { "key": "core/b", "level": "conditional", "applicability": "not_applicable", "status": "not_applicable" }
+      ],
+      "expected": "complete"
+    },
+    {
+      "id": "dimension-independence",
+      "rows": [
+        { "key": "core/a", "level": "core", "applicability": "applicable", "status": "covered" },
+        { "key": "git-identity-governance/x", "level": "conditional", "applicability": "applicable", "status": "missing" }
+      ],
+      "per_dimension_expected": { "core": "complete", "git-identity-governance": "incomplete" },
+      "note": "profile blocked/incomplete 不必然阻塞 core complete——分维度独立报告（spec 第 8.1 节）；单行向量按维度分组求值"
+    }
+  ],
+  "compat_vectors": [
+    {
+      "id": "unknown-requirement-type-graceful",
+      "scenario": "consumer 遇到 requirements[].type 为未知字符串（如 MINOR 新增类型）",
+      "expected_behavior": "requirement_unknown_not_error",
+      "note": "该 requirement 按 unknown 处理并阻塞对应 completion——不得解析失败或静默跳过（spec 第 4.3/7.2 节）"
+    },
+    {
+      "id": "known-field-wrong-type-schema-failure",
+      "scenario": "artifact 中已知字段类型错误（如 obligations 不是数组）",
+      "expected_behavior": "fail_closed_schema_failure",
+      "note": "与 unknown-requirement-type 是两个不同用例——schema 失败 vs graceful degradation，不得混淆"
+    },
+    {
+      "id": "extensions-unknown-key-must-ignore",
+      "scenario": "extensions 内含 consumer 不认识的键",
+      "expected_behavior": "must_ignore_passthrough",
+      "note": "忽略并原样透传，不得报错（spec 第 7.2 节）"
+    },
+    {
+      "id": "unregistered-predicate-ref-fail-closed",
+      "scenario": "applies_when 引用未注册谓词",
+      "expected_behavior": "fail_closed",
+      "note": "继承 v1"
+    },
+    {
+      "id": "unsupported-major-fail-closed",
+      "scenario": "contract MAJOR 不受 consumer 支持",
+      "expected_behavior": "fail_closed",
+      "note": "不得静默兼容"
+    },
+    {
+      "id": "same-version-different-hash-fail-closed",
+      "scenario": "同 version 不同 hash",
+      "expected_behavior": "fail_closed",
+      "note": "要求人工处理（spec 第 7.2 节）"
+    },
+    {
+      "id": "minor-version-change-reenumerate",
+      "scenario": "MAJOR 受支持的 version 变化",
+      "expected_behavior": "reenumerate_update_coverage",
+      "note": "重新枚举并更新 coverage 的 version/hash；不代表内容被自动批准"
+    }
+  ],
+  "normativity_vectors": [
+    {
+      "id": "own-marker-wins",
+      "markdown": "## 1. 小节\n\n<!-- normativity: normative -->\n\n正文\n",
+      "anchor": "1-小节",
+      "expected_normativity": "normative"
+    },
+    {
+      "id": "child-inherits-parent",
+      "markdown": "## 1. 父\n\n<!-- normativity: normative -->\n\n### 1.1 子\n\n正文\n",
+      "anchor": "11-子",
+      "expected_normativity": "normative",
+      "note": "子小节无自己的标记时继承父小节标记"
+    },
+    {
+      "id": "sibling-no-inherit-fallback-file-default",
+      "markdown": "## 1. 甲\n\n<!-- normativity: normative -->\n\n正文\n\n## 2. 乙\n\n正文\n",
+      "anchor": "2-乙",
+      "expected_normativity": "informative",
+      "note": "同级后续小节无标记时不继承，回落文件级默认值；未声明默认 informative——未标记内容永远不能产生义务"
+    },
+    {
+      "id": "fenced-code-marker-excluded",
+      "markdown": "## 1. 小节\n\n```markdown\n<!-- normativity: normative -->\n```\n\n正文\n",
+      "anchor": "1-小节",
+      "expected_normativity": "informative",
+      "note": "fenced code 内的标记文本只是示例，不参与解析"
+    },
+    {
+      "id": "file-default-declared",
+      "markdown": "<!-- normativity-default: normative -->\n\n## 1. 小节\n\n正文\n",
+      "anchor": "1-小节",
+      "expected_normativity": "normative"
+    },
+    {
+      "id": "own-marker-overrides-parent",
+      "markdown": "## 1. 父\n\n<!-- normativity: normative -->\n\n### 1.1 子\n\n<!-- normativity: informative -->\n\n正文\n",
+      "anchor": "11-子",
+      "expected_normativity": "informative",
+      "note": "小节性质以最近生效的标记为准"
+    }
+  ]
+}

@@ -16,6 +16,7 @@ EXCLUDED_DIRS = {".git", ".venv", "tmp", ".tmp", "__pycache__", ".pytest_cache",
 
 GOVERNANCE_DIR = "governance"
 AUTHORITY_REGISTRY_PATH = f"{GOVERNANCE_DIR}/authority-registry.json"
+BRANCH_OWNERSHIP_PATH = "docs/branch-ownership.json"
 
 REQUIRED_FILES = [
     "AGENTS.md",
@@ -41,6 +42,8 @@ REQUIRED_FILES = [
     "docs/VERSIONING.md",
     "docs/INFORMATION_AUTHORITY.md",
     AUTHORITY_REGISTRY_PATH,
+    "docs/BRANCHING.md",
+    BRANCH_OWNERSHIP_PATH,
     "skill/ai-project-discovery/SKILL.md",
     "skill/ai-project-discovery/scripts/agency_agents.py",
     "archive/README.md",
@@ -57,11 +60,14 @@ REQUIRED_SKILL_FILES = [
     "assets/PRODUCT_BASELINE.template.md",
     "assets/REVIEW_GUIDE.template.md",
     "assets/CR.template.md",
+    "assets/BRANCHING.template.md",
+    "assets/branch-ownership.template.json",
     "references/discovery-method.md",
     "references/project-type-gates.md",
     "references/role-orchestration.md",
     "references/companion-skills.md",
     "references/agency-agents-security.md",
+    "references/parallel-development-governance.md",
     "scripts/agency_agents.py",
     "scripts/governance_contract.py",
 ]
@@ -399,6 +405,103 @@ def check_identity_roster() -> list[str]:
     return errors
 
 
+BRANCH_REGISTRY_TOP_KEYS = {"version", "branches", "exceptions"}
+BRANCH_ENTRY_KEYS = {"status", "write", "notes"}
+BRANCH_EXCEPTION_KEYS = {"branch", "path", "reason", "remove_when"}
+BRANCH_STATUSES = {"active", "integrated", "inactive"}
+
+
+def valid_branch_pattern(value: object) -> bool:
+    if not isinstance(value, str) or not value.strip():
+        return False
+    if value.startswith("/") or "\\" in value:
+        return False
+    parts = [part for part in value.split("/") if part]
+    return bool(parts) and ".." not in parts
+
+
+def branch_patterns_overlap(left: str, right: str) -> bool:
+    if left == right:
+        return True
+    for first, second in ((left, right), (right, left)):
+        if first.endswith("/**"):
+            prefix = first[:-3].rstrip("/")
+            if second == prefix or second.startswith(prefix + "/"):
+                return True
+            if second.endswith("/**") and second[:-3].rstrip("/").startswith(prefix + "/"):
+                return True
+    return False
+
+
+def check_branch_ownership_registry() -> list[str]:
+    errors: list[str] = []
+    path = ROOT / BRANCH_OWNERSHIP_PATH
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"invalid branch ownership registry: {exc}"]
+    if not isinstance(data, dict):
+        return ["branch ownership registry must be a JSON object"]
+    unknown = set(data) - BRANCH_REGISTRY_TOP_KEYS
+    if unknown:
+        errors.append(f"branch ownership registry unknown top-level keys: {sorted(unknown)}")
+    if data.get("version") != 1:
+        errors.append("branch ownership registry version must be 1")
+    branches = data.get("branches")
+    if not isinstance(branches, dict):
+        errors.append("branch ownership registry branches must be an object")
+        branches = {}
+    active: dict[str, list[str]] = {}
+    for name, entry in branches.items():
+        label = f"branch ownership branch {name!r}"
+        if not isinstance(entry, dict):
+            errors.append(f"{label}: entry must be an object")
+            continue
+        unknown_entry_keys = set(entry) - BRANCH_ENTRY_KEYS
+        if unknown_entry_keys:
+            errors.append(f"{label}: unknown keys {sorted(unknown_entry_keys)}")
+        status = entry.get("status")
+        if status not in BRANCH_STATUSES:
+            errors.append(f"{label}: status must be one of {sorted(BRANCH_STATUSES)}")
+        write = entry.get("write")
+        if not isinstance(write, list):
+            errors.append(f"{label}: write must be an array")
+            continue
+        invalid = [value for value in write if not valid_branch_pattern(value)]
+        if invalid:
+            errors.append(f"{label}: invalid write patterns {invalid!r}")
+        notes = entry.get("notes")
+        if notes is not None and not isinstance(notes, str):
+            errors.append(f"{label}: notes must be a string when present")
+        if status == "active":
+            active[name] = [value for value in write if isinstance(value, str)]
+    active_items = list(active.items())
+    for index, (left_name, left_patterns) in enumerate(active_items):
+        for right_name, right_patterns in active_items[index + 1 :]:
+            for left in left_patterns:
+                for right in right_patterns:
+                    if branch_patterns_overlap(left, right):
+                        errors.append(f"overlapping active ownership: {left_name}:{left} vs {right_name}:{right}")
+    exceptions = data.get("exceptions")
+    if not isinstance(exceptions, list):
+        errors.append("branch ownership registry exceptions must be an array")
+        return errors
+    for index, exception in enumerate(exceptions):
+        label = f"branch ownership exception[{index}]"
+        if not isinstance(exception, dict):
+            errors.append(f"{label}: entry must be an object")
+            continue
+        unknown_exception_keys = set(exception) - BRANCH_EXCEPTION_KEYS
+        if unknown_exception_keys:
+            errors.append(f"{label}: unknown keys {sorted(unknown_exception_keys)}")
+        for key in ("branch", "path", "reason", "remove_when"):
+            if not isinstance(exception.get(key), str) or not exception.get(key):
+                errors.append(f"{label}: {key} must be a non-empty string")
+        if isinstance(exception.get("path"), str) and not valid_branch_pattern(exception["path"]):
+            errors.append(f"{label}: invalid path pattern")
+    return errors
+
+
 def check_workflow_contract() -> list[str]:
     path = ROOT / ".github" / "workflows" / "quality.yml"
     if not path.is_file():
@@ -446,6 +549,7 @@ def main() -> int:
         ("archive boundary", check_archive_boundary),
         ("authority registry", check_authority_registry),
         ("identity roster", check_identity_roster),
+        ("branch ownership registry", check_branch_ownership_registry),
         ("workflow contract", check_workflow_contract),
     ]
     failed = False

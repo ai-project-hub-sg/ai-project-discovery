@@ -16,6 +16,7 @@
 - 遵循 `agents-md-authoring`，避免复制第二套治理真相。
 - 通过 governance contract consumer 机制逐项枚举 companion 治理项，防止新项目静默遗漏版本/tag/release、Git、CI、secrets 等关键治理项。
 - 用机器验证减少模板占位符、坏链接、秘密泄漏、版本失步、脚本语法和安装行为问题。
+- 在发现多分支/worktree/多 agent 并行风险时，提供显式 opt-in 的多分支并行治理能力，而不是默认强加或静默忽略。
 - 以仓库为唯一开发源头，支持链接安装到常见 agent skill 目录。
 
 ## 3. 范围
@@ -26,7 +27,7 @@
 2. `skill/ai-project-discovery/SKILL.md` 重写。
 3. 项目类型到审核门映射。
 4. companion governance contract consumer、coverage artifact 与动态渲染审核摘要。
-5. 生成目标项目所需模板与 references，包括分发/版本事实发现要求。
+5. 生成目标项目所需模板与 references，包括分发/版本事实发现要求；并行风险适用时提供多分支治理 artifact 模板与 opt-in 编排。
 6. 可选 `agency_agents.py` 工具加固：固定上游 commit、显式浮动例外、来源记录。
 7. `install.ps1` / `install.sh` 链接安装。
 8. `tools/verify.py`、单元测试和 GitHub Actions quality workflow。
@@ -60,5 +61,6 @@
 - `agency_agents.py` 默认拒绝 floating upstream，除非显式授权参数。
 - secrets 扫描通过。
 - 首次建项/工作流改版输出逐项枚举 contract items 的 `GOVERNANCE_COVERAGE.json`；公开、分发、安装、库/CLI/skill 或长期维护项目不得静默省略版本/tag/release/CHANGELOG 治理。
+- 下游项目显式 opt-in 多分支并行治理后，能实例化 `BRANCHING`、branch ownership registry 与 integration queue；v2 core 未枚举该维度时以 project-specific extension 记录，而不冒充 core/profile obligation。
 - 本仓库 `VERSION` 合法且与 `pyproject.toml` version 一致；release tag 检查禁止 `-dev` tag。
 - CI workflow 存在且在远端实际运行前不宣称 CI 通过。

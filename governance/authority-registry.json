@@ -43,6 +43,16 @@
       "description": "允许身份名单（author roster）实例数据"
     },
     {
+      "key": "parallel-branch-policy",
+      "authority": "docs/BRANCHING.md",
+      "description": "多分支并行治理政策、open-main-PR gate 与 integration 规则"
+    },
+    {
+      "key": "branch-write-ownership",
+      "authority": "docs/branch-ownership.json",
+      "description": "active 分支写入 ownership registry 与短期 exception"
+    },
+    {
       "key": "commit-messages",
       "authority": "docs/COMMIT_MESSAGES.md",
       "description": "commit message 规范"

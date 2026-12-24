@@ -47,11 +47,14 @@ class SkillContractTests(unittest.TestCase):
             "assets/PRODUCT_BASELINE.template.md",
             "assets/REVIEW_GUIDE.template.md",
             "assets/CR.template.md",
+            "assets/BRANCHING.template.md",
+            "assets/branch-ownership.template.json",
             "references/discovery-method.md",
             "references/project-type-gates.md",
             "references/role-orchestration.md",
             "references/companion-skills.md",
             "references/agency-agents-security.md",
+            "references/parallel-development-governance.md",
             "scripts/agency_agents.py",
             "scripts/governance_contract.py",
         ]
@@ -69,6 +72,8 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("治理契约 consumer 核对", text)
         self.assertIn("逐项枚举当前 contract items", text)
         self.assertIn("docs/GOVERNANCE_COVERAGE.json", text)
+        self.assertIn("parallel-development-governance", text)
+        self.assertIn("不得默认启用", text)
 
     def test_companion_contract_is_dynamic_consumer_protocol(self) -> None:
         text = (SKILL_ROOT / "references" / "companion-skills.md").read_text(encoding="utf-8")
@@ -85,7 +90,11 @@ class SkillContractTests(unittest.TestCase):
         self.assertNotIn("| 版本/tag/release/CHANGELOG |", text)
 
     def test_no_contract_item_id_list_is_hardcoded_in_skill_operational_files(self) -> None:
-        pattern = re.compile(r"\b(?:core|git|info|agents|ci|release|runtime|branch|license|security|ui|deploy|docs)\.(?!md\b)[a-z0-9-]+")
+        # 守卫目标：禁止在 skill 运行文件中硬编码治理项 id（如 core.agent-entry-document）。
+        # 豁免 `md`/`json` 后缀：v2 协议强制工件文件名 `core.json` 是协议事实而非治理项 id，
+        # 无法回避；豁免仅限精确后缀，任何真实 item id（连字符kebab或单词）仍会被捕获。
+        # 该豁免调整属 CR-0002 披露的检查脚本契约变化。
+        pattern = re.compile(r"\b(?:core|git|info|agents|ci|release|runtime|branch|license|security|ui|deploy|docs)\.(?!md(?![A-Za-z0-9-])|json(?![A-Za-z0-9-]))[a-z0-9-]+")
         files = [SKILL_ROOT / "SKILL.md", SKILL_ROOT / "scripts" / "governance_contract.py"]
         files.extend((SKILL_ROOT / "references").glob("*.md"))
         files.extend((SKILL_ROOT / "assets").glob("*.md"))
@@ -93,6 +102,13 @@ class SkillContractTests(unittest.TestCase):
             with self.subTest(path=path.relative_to(SKILL_ROOT)):
                 matches = pattern.findall(path.read_text(encoding="utf-8"))
                 self.assertEqual(matches, [])
+
+    def test_contract_item_guard_exemption_does_not_cover_json_schema_suffix(self) -> None:
+        pattern = re.compile(r"\b(?:core|git|info|agents|ci|release|runtime|branch|license|security|ui|deploy|docs)\.(?!md(?![A-Za-z0-9-])|json(?![A-Za-z0-9-]))[a-z0-9-]+")
+        self.assertEqual(pattern.findall("core.json"), [])
+        self.assertEqual(pattern.findall("core.md"), [])
+        self.assertEqual(pattern.findall("core.json-schema"), ["core.json-schema"])
+        self.assertEqual(pattern.findall("branch.parallel-governance"), ["branch.parallel-governance"])
 
     def test_unverified_codex_metadata_is_not_carried_forward(self) -> None:
         self.assertFalse((SKILL_ROOT / "agents" / "openai.yaml").exists())
