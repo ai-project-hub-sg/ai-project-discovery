@@ -6,12 +6,12 @@
 
 | 字段 | 值 |
 |---|---|
-| 快照时间 | 2026-12-24 |
-| 阶段 | PR-A 身份治理整改已合入 main；CR-0002 contract v2 consumer 与 CR-0003 多分支治理能力处于 PR-B 推送前同步/复核 |
-| 状态 | PR #6 已通过 GitHub merge commit `4ed959a` 合入；本地 `feat/contract-v2-consumer` 已 rebase 到该 main 快照，包含一笔未推送 PR-B commit；最终 PR/CI 状态以 GitHub 现场结果为准 |
-| 当前分支/远端 | 当前 worktree 为 `feat/contract-v2-consumer`；本快照记录 PR-B push 前状态，分支相对 `origin/main` 只有一笔 consumer/parallel-governance commit；远端分支/PR 最新事实以 git/GitHub 现场查询为准 |
-| 允许修改范围 | CR-0002/CR-0003、contract consumer helper/references/templates/tests、多分支治理 artifact、状态/决策/validation record；不改变许可证、归档边界或版本号；AGENTS 约束区变更已随 PR-A 合入，PR-B 不再包含约束区 diff |
-| 下一门 | PR-B push/PR 后等待 quality CI 与 clean mergeable；用户已当次授权 push、开 PR、CI 通过后 merge |
+| 快照时间 | 2026-12-25 |
+| 阶段 | CR-0002 contract v2 consumer 与 CR-0003 多分支治理能力已随 PR #7 合入 main；当前进行 post-merge 状态 reconciliation |
+| 状态 | PR #6 与 PR #7 均已合入；main 为 `c27ba88`，`quality` check 现场查询为 success；上游 issue #4 已按完成信号关闭，issue #5 保留到本状态 reconciliation 合入后关闭 |
+| 当前分支/远端 | `main` 与 `origin/main` 对齐于 `c27ba88`；feature 分支、PR 与 CI 最新事实仍以 git/GitHub 现场查询为准 |
+| 允许修改范围 | post-merge 状态 reconciliation：只修正本文件中已过期的阶段、队列、远端事实、验证快照和未决事项；不改变治理语义、许可证、归档边界、版本号、约束区或 skill 行为 |
+| 下一门 | 本状态 reconciliation 合入 main 后关闭 issue #5；author-drift-guard 集成评估按 D-0018 后续独立决策 |
 
 ## 用户已批准/补充的实施输入
 
@@ -37,7 +37,7 @@
 | 顺序 | 分支 | 范围 | 当前状态 | 下一动作 |
 |---|---|---|---|---|
 | 1 | `feat/identity-governance` | 仓内身份治理整改：约束区 strict device-local 身份机制、JSONL roster、`governance/` 数据分层、GIT_GOVERNANCE/D-0014/D-0017/D-0019/verify | 已随 PR #6 合入 main；merge commit `4ed959a`；main quality run `51599304333` success | 已完成；无需后续动作 |
-| 2 | `feat/contract-v2-consumer` | CR-0002 contract v2 consumer + CR-0003 可选多分支治理能力 | 当前 active integration 分支；已 rebase 到 `4ed959a`，本地一笔 commit 待 push | push/open PR-B，等待 quality 与 clean mergeable |
+| 2 | `feat/contract-v2-consumer` | CR-0002 contract v2 consumer + CR-0003 可选多分支治理能力 | 已随 PR #7 合入 main；merge commit `c27ba88`；main `quality` check success | 已完成；分支清理需另行授权 |
 
 ## 远端配置事实
 
@@ -48,9 +48,11 @@
 | PR #2 | 已通过 GitHub API 合并；merge commit 为 `b0d8ce982eb90b5e97b4b68c9cbf1429c4093e50` | 2026-12-05 | API 返回 `merged=true`；合并前 quality 成功且 mergeable_state 为 clean |
 | PR #3 | 已通过 GitHub 合并；merge commit 为 `a1678c2853c79e50823ba166ebdb3318e29c72a3` | 2026-12-05 | commit 记录 PR #3 quality success 与 clean mergeable；2026-12-22 `git ls-remote origin refs/heads/main` 返回同一 commit |
 | PR #6 | 已通过 GitHub API 合并；merge commit 为 `4ed959a3ffba0cc968e2d2d967f5b4d99b50d6e6` | 2026-12-24 | API 返回 `merged=true`；PR head `fe5bd7516896d8277b93ae112882fb450e9c63fd`；合并前两个 quality check 均 success 且 mergeable_state 为 clean |
+| PR #7 | 已通过 GitHub API 合并；merge commit 为 `c27ba8832f629b0120089c7ebf6eee0e9ae894bb` | 2026-12-24 | API/PR 现场记录为 merged；PR head `94d40f2e662f505fc07bf1d0e4d94d9a83b3bdea`；consumer v2 与并行治理能力进入 main |
 | main 保护 | 要求 PR；`required_approving_review_count=0`；dismiss stale reviews；enforce admins；禁止 force push/delete；要求 conversation resolution；required check 为 `quality` 且 strict | 2026-12-03 | GitHub API GET `/branches/main/protection` 返回 200；token 未输出 |
 | main CI | quality run `47026897693` 在 merge commit `63450931ca653730a24d5ab84dc2779375dfa745` 上成功 | 2026-12-03 | GitHub Actions API 返回 `status=completed`、`conclusion=success` |
 | main CI after PR #6 | quality run `51599304333` 在 merge commit `4ed959a3ffba0cc968e2d2d967f5b4d99b50d6e6` 上成功 | 2026-12-24 | GitHub Actions API 返回 `status=completed`、`conclusion=success` |
+| main CI after PR #7 | `quality` check 在 merge commit `c27ba8832f629b0120089c7ebf6eee0e9ae894bb` 上成功 | 2026-12-25 | GitHub check-runs 现场查询返回 `status=completed`、`conclusion=success` |
 
 ## 验证快照
 
@@ -80,6 +82,7 @@
 | 2026-12-24 | `uv run python tools/verify.py` + `uv run python -m unittest discover -s tests -v` | 通过：94 tests | 2026-12-24 复核运行；仍属未提交工作区验证，CI 尚未运行 |
 | 2026-12-24 | `selftest-v2`、v1/v2 coverage validate + render、`git diff --check` | 通过：43/43；apd v1 complete；apd v2 core complete / profile incomplete（仅 identity-drift-enforcement missing）；ama v2 core complete / profile incomplete（仅 identity-drift-enforcement missing）；diff check 通过 | upstream pin 已重枚举为 `fe6d61f` / profile `1.0.1`；apd missing 性质为尚未部署/启用 conforming implementation，ama missing 性质为 D-0047 人工桥不满足 §6 conformance |
 | 2026-12-24 | PR-B rebase 后 `uv run python tools/verify.py` + `uv run python -m unittest discover -s tests -v` | 通过：94 tests | 适用于 rebase 到 PR #6 merge commit `4ed959a` 后的 PR-B 本地快照；精确 commit hash 与 CI 为外部事实 |
+| 2026-12-25 | activation 后 active artifact 复核：`locate --protocol-major 2`、`selftest-v2`、v2 coverage validate | 通过：active v2 `draft=false`；selftest 43/43；apd/ama v2 coverage 结构校验与 completion 重算通过 | 使用上游 active 位置 artifact；core sha256 保持 `d6430e85…`；profile 仍因 `identity-drift-enforcement` missing 而 incomplete |
 
 ## 版本与 consumer 治理现状
 
@@ -89,7 +92,7 @@
 
 ## 未决事项
 
-0. PR-B（CR-0002/CR-0003）仍处于 review/merge 流程：J1-J4 已完成当次裁决，CR-0002 验收口径按 D-0015，J2 按 D-0016/CR-0003 补 artifact；roster 零路径 refinement 按 D-0017 实施，author-drift-guard 集成按 D-0018 后续独立 PR 处理，贡献者身份约束按 D-0019 采用 strict device-local 表述；PR-A 已合入，两笔 commit 均不加入 AI 署名，当前剩余门是 PR-B CI/clean mergeable 与合并后外部状态核验。
+0. post-merge reconciliation：issue #5 暂保持 open，待本状态整理合入 main 后关闭；author-drift-guard 集成评估按 D-0018 后续独立 PR/决策处理，不把 `identity-drift-enforcement` 纸面改成 covered。
 1. 远端 `feat/skill-foundation` 分支尚未删除；分支删除需要用户当次明确授权。
 2. Codex、Claude、`.agents` runtime 未实际启动验证；目前只验证安装结构、链接和文件内容。
 3. 旧 `project-discovery` 用户级原目录按要求保留；是否在未来禁用/改名/移除需要另行决策。
